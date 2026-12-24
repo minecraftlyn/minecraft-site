@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MinecraftLYN | Admin Panel</title>
+  <style>
+    :root {
+      --bg-dark: #050811;
+      --bg-card: rgba(15, 23, 42, 0.85);
+      --border: rgba(0, 240, 255, 0.16);
+      --accent: #00f0ff;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: radial-gradient(circle at 20% 20%, rgba(0, 240, 255, 0.08) 0%, transparent 45%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container { max-width: 1050px; margin: 0 auto; }
+
+    /* Login Card */
+    .login-box {
+      max-width: 390px; margin: 70px auto;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 26px;
+    }
+    .login-box h2 { margin-bottom: 6px; font-size: 20px; }
+    .login-box p { color: var(--text-muted); font-size: 12px; margin-bottom: 20px; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block; font-size: 11px; font-weight: 700;
+      color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase;
+    }
+    .form-control {
+      width: 100%; padding: 10px 12px; background: #111c38;
+      border: 1px solid #1e293b; border-radius: 8px; color: #fff; font-size: 13px; outline: none;
+    }
+    .form-control:focus { border-color: var(--accent); }
+    textarea.form-control { height: 78px; resize: vertical; }
+
+    .btn {
+      padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #0284c7); color: #020617; font-weight: 700; }
+    .btn-ghost { background: #111c38; color: var(--text-muted); border-color: #1e293b; }
+    .btn-danger { background: rgba(244, 63, 94, 0.16); color: #fb7185; border-color: rgba(244, 63, 94, 0.35); }
+
+    /* Dashboard */
+    #dashboardSection { display: none; }
+
+    .top-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 22px; }
+    .stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .stat-card h3 { font-size: 24px; color: var(--accent); margin-bottom: 4px; }
+    .stat-card p { font-size: 12px; color: var(--text-muted); }
+
+    .table-wrap { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+    th { padding: 13px 16px; color: var(--text-muted); font-size: 11px; text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    td { padding: 13px 16px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85);
+      backdrop-filter: blur(6px); display: none; justify-content: center; align-items: center;
+      z-index: 1000; padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background: #0b1329; border: 1px solid var(--border); border-radius: 16px;
+      width: 100%; max-width: 560px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-header {
+      padding: 15px 20px; border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-body { padding: 20px; overflow-y: auto; flex: 1; }
+    .modal-footer {
+      padding: 14px 20px; border-top: 1px solid rgba(255,255,255,0.08);
+      display: flex; gap: 10px; justify-content: flex-end;
+    }
+
+    .tabs { display: flex; gap: 14px; padding: 0 20px; border-bottom: 1px solid rgba(255,255,255,0.08); overflow-x: auto; }
+    .tab-btn { padding: 11px 0; font-size: 12px; font-weight: 600; color: var(--text-muted); cursor: pointer; white-space: nowrap; border-bottom: 2px solid transparent; }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .row-2 { display: flex; gap: 12px; }
+    .row-2 .form-group { flex: 1; }
+
+    .check-row {
+      display: flex; align-items: center; gap: 10px; background: #111c38;
+      padding: 11px 12px; border-radius: 8px; margin-bottom: 10px; cursor: pointer; font-size: 13px;
+    }
+    .check-row input { accent-color: var(--accent); width: 16px; height: 16px; }
+
+    .dyn-row { display: flex; gap: 8px; margin-bottom: 8px; }
+    .add-link { color: var(--accent); font-size: 12px; font-weight: 600; cursor: pointer; float: right; }
+  </style>
+</head>
+<body>
+
+  <!-- Login Form -->
+  <div class="login-box" id="loginSection">
+    <h2>Admin Login</h2>
+    <p>Sign in with your Firebase Admin account</p>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="loginEmail" class="form-control" placeholder="admin@example.com">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="loginPassword" class="form-control" placeholder="••••••••">
+    </div>
+    <button class="btn btn-primary" style="width:100%; justify-content:center;" id="loginBtn">Sign In</button>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div class="container" id="dashboardSection">
+    <div class="top-bar">
+      <div>
+        <h2>MinecraftLYN Admin</h2>
+        <p id="adminEmailLabel" style="font-size:12px; color:var(--text-muted);"></p>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-primary" onclick="openFormModal()">+ Add Resource</button>
+        <button class="btn btn-ghost" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+
+    <div class="stats-grid" id="statsGrid"></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Version</th>
+            <th>Format</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="adminTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Add / Edit Modal -->
+  <div class="modal-overlay" id="formModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle">Add New Resource</h3>
+        <button class="btn btn-ghost" onclick="closeFormModal()">&times;</button>
+      </div>
+
+      <div class="tabs">
+        <div class="tab-btn active" onclick="switchTab(0)">Basic Info</div>
+        <div class="tab-btn" onclick="switchTab(1)">Media & Files</div>
+        <div class="tab-btn" onclick="switchTab(2)">Metadata</div>
+        <div class="tab-btn" onclick="switchTab(3)">Features & Steps</div>
+      </div>
+
+      <div class="modal-body">
+        <input type="hidden" id="editId">
+
+        <div class="tab-pane active">
+          <div class="form-group">
+            <label>Title *</label>
+            <input type="text" id="fTitle" class="form-control" placeholder="e.g. Emotion Mask Addon">
+          </div>
+          <div class="row-2">
+            <div class="form-group">
+              <label>Category *</label>
+              <select id="fCategory" class="form-control">
+                <option value="Addon">Addon</option>
+                <option value="Shader">Shader</option>
+                <option value="Map">Map</option>
+                <option value="Texture">Texture</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Creator</label>
+              <input type="text" id="fCreator" class="form-control" value="MinecraftLYN">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Short Description *</label>
+            <input type="text" id="fShortDesc" class="form-control" placeholder="Brief one-line description...">
+          </div>
+          <div class="form-group">
+            <label>Full Description</label>
+            <textarea id="fFullDesc" class="form-control" placeholder="Detailed description..."></textarea>
+          </div>
+          <label class="check-row"><input type="checkbox" id="fExp"> Requires Experimental Features</label>
+          <label class="check-row"><input type="checkbox" id="fTrending"> Mark as Trending</label>
+        </div>
+
+        <div class="tab-pane">
+          <div class="form-group">
+            <label>Thumbnail Image URL</label>
+            <input type="text" id="fThumb" class="form-control" placeholder="https://...">
+          </div>
+          <div class="form-group">
+            <label>Download URL *</label>
+            <input type="text" id="fDownload" class="form-control" placeholder="https://mediafire.com/...">
+          </div>
+          <div class="row-2">
+            <div class="form-group">
+              <label>File Format</label>
+              <select id="fFormat" class="form-control">
+                <option>.mcaddon</option>
+                <option>.mcpack</option>
+                <option>.mcworld</option>
+                <option>.zip</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>File Size</label>
+              <input type="text" id="fSize" class="form-control" placeholder="e.g. 14 MB">
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane">
+          <div class="row-2">
+            <div class="form-group">
+              <label>Resource Version</label>
+              <input type="text" id="fVersion" class="form-control" value="v1.0">
+            </div>
+            <div class="form-group">
+              <label>MC Version</label>
+              <input type="text" id="fMcVer" class="form-control" value="1.21+">
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane">
+          <div class="form-group">
+            <span class="add-link" onclick="addDynRow('featuresBox', 'Feature...')">+ Add Feature</span>
+            <label>Features</label>
+            <div id="featuresBox"></div>
+          </div>
+          <div class="form-group" style="margin-top:18px;">
+            <span class="add-link" onclick="addDynRow('stepsBox', 'Step...')">+ Add Step</span>
+            <label>Installation Steps</label>
+            <div id="stepsBox"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeFormModal()">Cancel</button>
+        <button class="btn btn-primary" id="saveBtn">Publish Resource</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import {
+      getFirestore, collection, addDoc, updateDoc, deleteDoc, doc,
+      query, orderBy, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA2PCcZVyswD1iciMH75zT7NueNOCiiytc",
+      authDomain: "minecraftlyn-9e05d.firebaseapp.com",
+      projectId: "minecraftlyn-9e05d",
+      storageBucket: "minecraftlyn-9e05d.firebasestorage.app",
+      messagingSenderId: "80934400659",
+      appId: "1:80934400659:web:742a3f8145bd7ae04d8cda",
+      measurementId: "G-99RFL60TUX"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let items = [];
+    let unsubscribeData = null;
+
+    document.getElementById('loginBtn').addEventListener('click', async () => {
+      const email = document.getElementById('loginEmail').value.trim();
+      const pass = document.getElementById('loginPassword').value;
+      if (!email || !pass) return alert('Enter email and password.');
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (e) {
+        alert('Login failed: ' + e.message);
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById('loginSection').style.display = 'none';
+        document.getElementById('dashboardSection').style.display = 'block';
+        document.getElementById('adminEmailLabel').textContent = 'Signed in as ' + user.email;
+
+        const q = query(collection(db, "resources"), orderBy("createdAt", "desc"));
+        unsubscribeData = onSnapshot(q, (snap) => {
+          items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderDashboard();
+        });
+      } else {
+        if (unsubscribeData) unsubscribeData();
+        document.getElementById('dashboardSection').style.display = 'none';
+        document.getElementById('loginSection').style.display = 'block';
+      }
+    });
+
+    function renderDashboard() {
+      const countCat = (c) => items.filter(x => x.category === c).length;
+      document.getElementById('statsGrid').innerHTML = `
+        <div class="stat-card"><h3>${items.length}</h3><p>Total</p></div>
+        <div class="stat-card"><h3>${countCat('Addon')}</h3><p>Addons</p></div>
+        <div class="stat-card"><h3>${countCat('Shader')}</h3><p>Shaders</p></div>
+        <div class="stat-card"><h3>${countCat('Map')}</h3><p>Maps</p></div>
+      `;
+
+      document.getElementById('adminTableBody').innerHTML = items.map(r => `
+        <tr>
+          <td><strong>${r.title || ''}</strong></td>
+          <td>${r.category || ''}</td>
+          <td>${r.version || 'v1.0'}</td>
+          <td>${r.format || '.mcaddon'}</td>
+          <td style="display:flex; gap:6px;">
+            <button class="btn btn-ghost" style="padding:5px 10px; font-size:11px;" onclick="openFormModal('${r.id}')">Edit</button>
+            <button class="btn btn-danger" style="padding:5px 10px; font-size:11px;" onclick="deleteItem('${r.id}')">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    window.addDynRow = function(boxId, placeholder, val = '') {
+      const box = document.getElementById(boxId);
+      const div = document.createElement('div');
+      div.className = 'dyn-row';
+      div.innerHTML = `
+        <input type="text" class="form-control" placeholder="${placeholder}" value="${val}">
+        <button type="button" class="btn btn-danger" style="padding:8px 10px;" onclick="this.parentElement.remove()">&times;</button>
+      `;
+      box.appendChild(div);
+    };
+
+    window.openFormModal = function(id = null) {
+      switchTab(0);
+      document.getElementById('featuresBox').innerHTML = '';
+      document.getElementById('stepsBox').innerHTML = '';
+
+      if (id) {
+        const r = items.find(x => x.id === id);
+        if (!r) return;
+        document.getElementById('modalTitle').textContent = 'Edit Resource';
+        document.getElementById('editId').value = r.id;
+        document.getElementById('fTitle').value = r.title || '';
+        document.getElementById('fCategory').value = r.category || 'Addon';
+        document.getElementById('fCreator').value = r.creator || 'MinecraftLYN';
+        document.getElementById('fShortDesc').value = r.shortDesc || '';
+        document.getElementById('fFullDesc').value = r.fullDesc || '';
+        document.getElementById('fExp').checked = !!r.exp;
+        document.getElementById('fTrending').checked = !!r.trending;
+        document.getElementById('fThumb').value = r.thumb || '';
+        document.getElementById('fDownload').value = r.download || '';
+        document.getElementById('fFormat').value = r.format || '.mcaddon';
+        document.getElementById('fSize').value = r.size || '';
+        document.getElementById('fVersion').value = r.version || 'v1.0';
+        document.getElementById('fMcVer').value = r.mcVer || '1.21+';
+        (r.features || []).forEach(f => addDynRow('featuresBox', 'Feature...', f));
+        (r.steps || []).forEach(s => addDynRow('stepsBox', 'Step...', s));
+      } else {
+        document.getElementById('modalTitle').textContent = 'Add New Resource';
+        document.getElementById('editId').value = '';
+        document.getElementById('fTitle').value = '';
+        document.getElementById('fShortDesc').value = '';
+        document.getElementById('fFullDesc').value = '';
+        document.getElementById('fThumb').value = '';
+        document.getElementById('fDownload').value = '';
+        document.getElementById('fSize').value = '10 MB';
+        document.getElementById('fVersion').value = 'v1.0';
+        document.getElementById('fMcVer').value = '1.21+';
+        document.getElementById('fExp').checked = false;
+        document.getElementById('fTrending').checked = false;
+        addDynRow('featuresBox', 'Feature...');
+        addDynRow('stepsBox', 'Step 1...');
+      }
+      document.getElementById('formModal').classList.add('open');
+    };
+
+    window.closeFormModal = function() {
+      document.getElementById('formModal').classList.remove('open');
+    };
+
+    window.switchTab = function(idx) {
+      document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+      document.querySelectorAll('.tab-pane').forEach((p, i) => p.classList.toggle('active', i === idx));
+    };
+
+    document.getElementById('saveBtn').addEventListener('click', async () => {
+      const title = document.getElementById('fTitle').value.trim();
+      const shortDesc = document.getElementById('fShortDesc').value.trim();
+      const download = document.getElementById('fDownload').value.trim();
+      if (!title || !shortDesc || !download) return alert('Title, Short Description, and Download URL are required.');
+
+      const features = Array.from(document.querySelectorAll('#featuresBox input')).map(i => i.value.trim()).filter(Boolean);
+      const steps = Array.from(document.querySelectorAll('#stepsBox input')).map(i => i.value.trim()).filter(Boolean);
+      const id = document.getElementById('editId').value;
+
+      const payload = {
+        title,
+        category: document.getElementById('fCategory').value,
+        creator: document.getElementById('fCreator').value.trim() || 'MinecraftLYN',
+        shortDesc,
+        fullDesc: document.getElementById('fFullDesc').value.trim(),
+        exp: document.getElementById('fExp').checked,
+        trending: document.getElementById('fTrending').checked,
+        thumb: document.getElementById('fThumb').value.trim(),
+        download,
+        format: document.getElementById('fFormat').value,
+        size: document.getElementById('fSize').value.trim() || '5 MB',
+        version: document.getElementById('fVersion').value.trim() || 'v1.0',
+        mcVer: document.getElementById('fMcVer').value.trim() || '1.21+',
+        features,
+        steps
+      };
+
+      try {
+        if (id) {
+          await updateDoc(doc(db, "resources", id), payload);
+        } else {
+          payload.createdAt = serverTimestamp();
+          await addDoc(collection(db, "resources"), payload);
+        }
+        closeFormModal();
+      } catch (e) {
+        alert('Save failed: ' + e.message);
+      }
+    });
+
+    window.deleteItem = async function(id) {
+      if (!confirm('Delete this resource?')) return;
+      try {
+        await deleteDoc(doc(db, "resources", id));
+      } catch (e) {
+        alert('Delete failed: ' + e.message);
+      }
+    };
+  </script>
+</body>
+</html>
