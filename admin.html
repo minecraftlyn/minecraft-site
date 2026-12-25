@@ -6,62 +6,66 @@
   <title>MinecraftLYN | Admin Panel</title>
   <style>
     :root {
-      --bg-dark: #060d09;
-      --bg-card: rgba(12, 26, 18, 0.92);
-      --border: rgba(16, 185, 129, 0.25);
-      --accent: #10b981;
-      --accent-lime: #84cc16;
-      --text-main: #ecfdf5;
-      --text-muted: #86a394;
-      --danger: #ef4444;
+      --bg-page: #f3faf5;
+      --bg-white: #ffffff;
+      --bg-soft: #ecfdf5;
+      --border: #bbf7d0;
+      --green: #16a34a;
+      --green-dark: #15803d;
+      --text-main: #0f2417;
+      --text-muted: #4b6b56;
+      --danger: #dc2626;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg-dark); color: var(--text-main); min-height: 100vh; padding: 18px; }
+    body { background: var(--bg-page); color: var(--text-main); min-height: 100vh; padding: 18px; }
     .container { max-width: 1040px; margin: 0 auto; }
     .hidden { display: none !important; }
 
     .login-box {
       max-width: 390px;
       margin: 70px auto;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
+      background: var(--bg-white);
+      border: 1.5px solid var(--border);
       border-radius: 16px;
       padding: 26px;
+      box-shadow: 0 6px 20px rgba(15, 36, 23, 0.06);
     }
-    h1, h2 { color: var(--accent-lime); }
+    h1, h2 { color: var(--green-dark); }
     label { display: block; font-size: 0.78rem; color: var(--text-muted); margin: 12px 0 5px; font-weight: 700; text-transform: uppercase; }
     input, select, textarea {
       width: 100%;
-      background: #07120c;
-      border: 1px solid var(--border);
+      background: var(--bg-page);
+      border: 1.5px solid var(--border);
       color: var(--text-main);
       padding: 10px 12px;
       border-radius: 8px;
       font-size: 0.92rem;
     }
     .btn {
-      background: linear-gradient(135deg, var(--accent), #059669);
-      color: #052e16;
-      border: 1px solid var(--accent-lime);
+      background: var(--green);
+      color: #ffffff;
+      border: 1.5px solid var(--green-dark);
       padding: 10px 16px;
       border-radius: 8px;
       font-weight: 800;
       cursor: pointer;
     }
     .btn-ghost {
-      background: rgba(16, 185, 129, 0.12);
+      background: var(--bg-soft);
       color: var(--text-main);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       padding: 9px 14px;
       border-radius: 8px;
+      font-weight: 700;
       cursor: pointer;
     }
     .btn-danger {
-      background: rgba(239, 68, 68, 0.14);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.4);
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1.5px solid #fecaca;
       padding: 7px 12px;
       border-radius: 8px;
+      font-weight: 700;
       cursor: pointer;
       font-size: 0.82rem;
     }
@@ -74,23 +78,23 @@
       gap: 10px;
       margin-bottom: 18px;
       padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 2px solid var(--border);
     }
     .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
     .tab-btn {
       padding: 8px 16px;
       border-radius: 8px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
+      background: var(--bg-white);
+      border: 1.5px solid var(--border);
       color: var(--text-muted);
       cursor: pointer;
       font-weight: 700;
     }
-    .tab-btn.active { background: var(--accent); color: #052e16; border-color: var(--accent-lime); }
+    .tab-btn.active { background: var(--green); color: #ffffff; border-color: var(--green-dark); }
 
     .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
+      background: var(--bg-white);
+      border: 1.5px solid var(--border);
       border-radius: 12px;
       padding: 16px;
       margin-bottom: 12px;
@@ -109,7 +113,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.8);
+      background: rgba(15, 36, 23, 0.72);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -117,8 +121,8 @@
       z-index: 1000;
     }
     .modal-box {
-      background: #0a1610;
-      border: 1px solid var(--border);
+      background: var(--bg-white);
+      border: 2px solid var(--border);
       border-radius: 14px;
       padding: 20px;
       width: 100%;
@@ -160,7 +164,6 @@
     <div id="reportsList" class="hidden"></div>
   </div>
 
-  <!-- Add/Edit Modal -->
   <div id="formModal" class="modal-backdrop hidden">
     <div class="modal-box">
       <h2 id="formHeading" style="margin-bottom:10px;">Add New Resource</h2>
@@ -296,7 +299,7 @@
             <div>
               <strong>${r.title || "Untitled"}</strong>
               <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">
-                ${(r.category || "addon").toUpperCase()} • ${r.mcVersion || "MC"} • ⬇️ ${r.downloads || 0} • 📸 ${(r.screenshots || []).length}
+                ${(r.category || "addon").toUpperCase()} • ${r.mcVersion || "MC"} • Downloads: ${r.downloads || 0} • Screenshots: ${(r.screenshots || []).length}
               </div>
             </div>
             <div class="row-actions">
@@ -333,7 +336,7 @@
             <div class="card">
               <div class="res-row">
                 <div>
-                  <strong>${r.resourceTitle || "Resource"}</strong> — <span style="color:#fca5a5;">${r.reason}</span>
+                  <strong>${r.resourceTitle || "Resource"}</strong> — <span style="color:var(--danger);">${r.reason}</span>
                   <div style="font-size:0.84rem; color:var(--text-muted); margin-top:4px;">${r.note || ""}</div>
                 </div>
                 <button class="btn-danger" data-del-rep="${d.id}">Resolve / Delete</button>
