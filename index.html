@@ -14,7 +14,6 @@
       --green: #16a34a;
       --green-dark: #15803d;
       --green-bright: #22c55e;
-      --lime: #65a30d;
       --text-main: #0f2417;
       --text-muted: #4b6b56;
       --danger: #dc2626;
@@ -30,12 +29,6 @@
       color: var(--text-main);
       min-height: 100vh;
       line-height: 1.5;
-    }
-
-    .pixel-font {
-      font-family: "Courier New", Courier, monospace;
-      font-weight: 800;
-      letter-spacing: 0.5px;
     }
 
     .px-icon {
@@ -60,12 +53,12 @@
 
     .container { max-width: 1120px; margin: 0 auto; padding: 0 16px 48px; }
 
-    /* Navbar */
+    /* Centered Logo Header + Hamburger Menu */
     header {
       position: sticky;
       top: 0;
-      z-index: 100;
-      background: rgba(255, 255, 255, 0.94);
+      z-index: 120;
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(8px);
       border-bottom: 2px solid var(--border);
       box-shadow: 0 2px 10px rgba(22, 163, 74, 0.06);
@@ -73,50 +66,90 @@
     .nav-inner {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 10px 16px;
-      display: flex;
+      padding: 8px 16px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 8px;
     }
-    .brand {
-      display: flex;
+    .nav-left { display: flex; align-items: center; }
+    .brand-center {
+      display: inline-flex;
       align-items: center;
-      gap: 10px;
-      color: var(--text-main);
-      font-size: 1.15rem;
-      font-weight: 900;
+      justify-content: center;
       cursor: pointer;
     }
-    .brand span { color: var(--green); }
+    .brand-logo-img {
+      height: 40px;
+      max-width: 180px;
+      object-fit: contain;
+      display: block;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      position: relative;
+    }
 
-    .nav-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-    .nav-btn {
+    .icon-btn {
       background: var(--bg-white);
       border: 1.5px solid var(--border);
       color: var(--text-main);
-      padding: 7px 11px;
+      width: 38px;
+      height: 38px;
       border-radius: 9px;
-      font-size: 0.83rem;
-      font-weight: 700;
-      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.15rem;
+      font-weight: 800;
       transition: 0.15s;
     }
-    .nav-btn:hover, .nav-btn.active {
-      background: var(--green);
-      color: #ffffff;
-      border-color: var(--green-dark);
+    .icon-btn:hover { background: var(--bg-soft); border-color: var(--green); }
+
+    /* Hamburger Dropdown Menu */
+    .menu-dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 46px;
+      width: 210px;
+      background: var(--bg-white);
+      border: 2px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 8px;
+      box-shadow: 0 12px 28px rgba(15, 36, 23, 0.16);
+      z-index: 250;
     }
+    .menu-dropdown.open { display: flex; flex-direction: column; gap: 4px; }
+    .menu-item {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .menu-item:hover, .menu-item.active {
+      background: var(--bg-soft);
+      color: var(--green-dark);
+    }
+    .menu-item-left { display: inline-flex; align-items: center; gap: 8px; }
     .badge-dot {
       background: #dcfce7;
       color: var(--green-dark);
       font-size: 0.72rem;
       font-weight: 800;
-      padding: 1px 6px;
+      padding: 1px 7px;
       border-radius: 99px;
     }
 
@@ -126,17 +159,17 @@
       display: none;
       position: absolute;
       right: 0;
-      top: 42px;
-      width: 290px;
+      top: 46px;
+      width: 280px;
       background: var(--bg-white);
       border: 2px solid var(--border-strong);
       border-radius: 12px;
       padding: 12px;
       box-shadow: 0 12px 28px rgba(15, 36, 23, 0.16);
-      z-index: 200;
+      z-index: 240;
     }
     .notif-panel.open { display: block; }
-    .notif-panel h4 { font-size: 0.9rem; margin-bottom: 8px; color: var(--green-dark); }
+    .notif-panel h4 { font-size: 0.88rem; margin-bottom: 8px; color: var(--green-dark); }
     .notif-item {
       padding: 8px;
       border-radius: 8px;
@@ -148,48 +181,66 @@
     .notif-item:hover { background: var(--bg-soft); }
     .notif-item small { color: var(--text-muted); display: block; }
 
-    /* Hero */
+    /* Compact Hero with Pixel Land Background */
     .hero {
-      margin-top: 18px;
-      background: var(--bg-white);
-      border: 2px solid var(--border);
-      border-radius: 16px;
-      padding: 22px 16px;
+      position: relative;
+      margin-top: 14px;
+      border: 2px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 18px 16px;
       text-align: center;
-      box-shadow: 0 4px 16px rgba(22, 163, 74, 0.06);
+      overflow: hidden;
+      background-color: #d8f3dc;
+      background-image: url("https://raw.githubusercontent.com/minecraftlyn/Mcphoto/main/pixel-minecraft-style-land-background-concept-game-ground-pixelated-horizontal-blue-sky-sun-cloud-vector-illustration-212305683.jpg");
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 4px 14px rgba(15, 36, 23, 0.08);
     }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(236, 253, 245, 0.84));
+      z-index: 0;
+    }
+    .hero-inner { position: relative; z-index: 1; }
     .hero h1 {
-      font-size: 1.65rem;
+      font-size: 1.32rem;
       font-weight: 900;
-      color: var(--green-dark);
-      margin-bottom: 4px;
+      color: #0b2916;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+      margin-bottom: 2px;
     }
-    .hero p { color: var(--text-muted); font-size: 0.9rem; }
+    .hero p {
+      color: #1c452b;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
 
     /* Search & Filters */
     .toolbar {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin: 18px 0;
+      margin: 14px 0 16px;
     }
     .search-box {
       width: 100%;
       background: var(--bg-white);
       border: 1.5px solid var(--border);
       color: var(--text-main);
-      padding: 11px 14px;
+      padding: 10px 14px;
       border-radius: 10px;
-      font-size: 0.94rem;
+      font-size: 0.92rem;
       outline: none;
     }
-    .search-box:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.16); }
+    .search-box:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15); }
     .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
     .cat-btn {
       background: var(--bg-white);
       border: 1.5px solid var(--border);
       color: var(--text-muted);
-      padding: 7px 14px;
+      padding: 6px 13px;
       border-radius: 9px;
       font-size: 0.82rem;
       font-weight: 700;
@@ -207,7 +258,7 @@
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
-      gap: 16px;
+      gap: 15px;
     }
     .card {
       background: var(--bg-white);
@@ -233,9 +284,17 @@
       display: block;
       border-bottom: 1px solid var(--border);
     }
-    .card-body { padding: 13px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .card-body { padding: 13px; flex: 1; display: flex; flex-direction: column; gap: 7px; }
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .card-title { font-size: 0.98rem; font-weight: 800; color: var(--text-main); }
+    .card-short-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
     .fav-icon {
       background: var(--bg-soft);
       border: 1px solid var(--border);
@@ -283,7 +342,7 @@
       border-radius: 10px;
       font-size: 0.84rem;
       color: var(--text-muted);
-      margin: 18px 0;
+      margin: 16px 0;
     }
     .breadcrumb a { color: var(--green-dark); text-decoration: none; cursor: pointer; font-weight: 700; }
     .breadcrumb a:hover { text-decoration: underline; }
@@ -381,13 +440,7 @@
 
     /* Rating & Comments */
     .star-picker { display: flex; gap: 6px; margin-bottom: 10px; }
-    .star-btn {
-      font-size: 1.55rem;
-      background: none;
-      border: none;
-      color: #cbd5e1;
-      cursor: pointer;
-    }
+    .star-btn { font-size: 1.55rem; background: none; border: none; color: #cbd5e1; cursor: pointer; }
     .star-btn.active { color: var(--gold); }
     .field-input, .field-textarea {
       width: 100%;
@@ -406,12 +459,7 @@
       padding: 12px;
       margin-top: 10px;
     }
-    .comment-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.82rem;
-      margin-bottom: 4px;
-    }
+    .comment-head { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 4px; }
     .comment-head strong { color: var(--green-dark); }
     .comment-stars { color: #eab308; }
     .comment-text { font-size: 0.9rem; color: var(--text-main); white-space: pre-wrap; }
@@ -429,7 +477,7 @@
     }
     .modal-box {
       background: var(--bg-white);
-      border: 2px solid var(--border-strong);
+      border: 2px solid var(--border);
       border-radius: 14px;
       padding: 20px;
       width: 100%;
@@ -471,23 +519,8 @@
 <body>
   <div id="top-progress"></div>
 
-  <!-- Pixel SVG Icon Templates -->
+  <!-- Pixel SVG Icons -->
   <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
-    <!-- Grass Block Logo (16x16 grid) -->
-    <symbol id="px-grass" viewBox="0 0 16 16">
-      <rect width="16" height="16" fill="#6b4423"/>
-      <rect x="2" y="7" width="2" height="2" fill="#4e3017"/>
-      <rect x="10" y="9" width="2" height="2" fill="#4e3017"/>
-      <rect x="6" y="12" width="2" height="2" fill="#4e3017"/>
-      <rect width="16" height="4" fill="#22c55e"/>
-      <rect x="0" y="4" width="3" height="2" fill="#22c55e"/>
-      <rect x="6" y="4" width="2" height="3" fill="#22c55e"/>
-      <rect x="12" y="4" width="3" height="2" fill="#22c55e"/>
-      <rect x="2" y="1" width="3" height="1" fill="#86efac"/>
-      <rect x="10" y="1" width="3" height="1" fill="#86efac"/>
-    </symbol>
-
-    <!-- Pixel Home -->
     <symbol id="px-home" viewBox="0 0 16 16">
       <rect x="7" y="1" width="2" height="2" fill="#16a34a"/>
       <rect x="5" y="3" width="6" height="2" fill="#16a34a"/>
@@ -496,8 +529,6 @@
       <rect x="3" y="9" width="10" height="5" fill="#86efac"/>
       <rect x="7" y="10" width="2" height="4" fill="#6b4423"/>
     </symbol>
-
-    <!-- Pixel Heart -->
     <symbol id="px-heart" viewBox="0 0 16 16">
       <rect x="2" y="3" width="4" height="2" fill="#ef4444"/>
       <rect x="10" y="3" width="4" height="2" fill="#ef4444"/>
@@ -508,8 +539,6 @@
       <rect x="5" y="10" width="6" height="2" fill="#dc2626"/>
       <rect x="7" y="12" width="2" height="2" fill="#991b1b"/>
     </symbol>
-
-    <!-- Pixel Heart Empty -->
     <symbol id="px-heart-empty" viewBox="0 0 16 16">
       <rect x="2" y="3" width="4" height="2" fill="#64748b"/>
       <rect x="10" y="3" width="4" height="2" fill="#64748b"/>
@@ -522,8 +551,6 @@
       <rect x="9" y="10" width="2" height="2" fill="#64748b"/>
       <rect x="7" y="12" width="2" height="2" fill="#64748b"/>
     </symbol>
-
-    <!-- Pixel Bell -->
     <symbol id="px-bell" viewBox="0 0 16 16">
       <rect x="7" y="1" width="2" height="2" fill="#eab308"/>
       <rect x="5" y="3" width="6" height="2" fill="#eab308"/>
@@ -531,8 +558,6 @@
       <rect x="2" y="10" width="12" height="2" fill="#eab308"/>
       <rect x="7" y="13" width="2" height="2" fill="#ca8a04"/>
     </symbol>
-
-    <!-- Pixel Download Arrow -->
     <symbol id="px-download" viewBox="0 0 16 16">
       <rect x="6" y="2" width="4" height="5" fill="#ffffff"/>
       <rect x="3" y="7" width="10" height="2" fill="#ffffff"/>
@@ -540,8 +565,6 @@
       <rect x="7" y="11" width="2" height="2" fill="#ffffff"/>
       <rect x="2" y="13" width="12" height="2" fill="#bbf7d0"/>
     </symbol>
-
-    <!-- Pixel Download Small -->
     <symbol id="px-dl-sm" viewBox="0 0 16 16">
       <rect x="6" y="2" width="4" height="5" fill="#16a34a"/>
       <rect x="3" y="7" width="10" height="2" fill="#16a34a"/>
@@ -549,8 +572,6 @@
       <rect x="7" y="11" width="2" height="2" fill="#22c55e"/>
       <rect x="2" y="13" width="12" height="2" fill="#15803d"/>
     </symbol>
-
-    <!-- Pixel Star -->
     <symbol id="px-star" viewBox="0 0 16 16">
       <rect x="7" y="1" width="2" height="3" fill="#eab308"/>
       <rect x="2" y="5" width="12" height="3" fill="#facc15"/>
@@ -558,8 +579,6 @@
       <rect x="3" y="10" width="3" height="3" fill="#ca8a04"/>
       <rect x="10" y="10" width="3" height="3" fill="#ca8a04"/>
     </symbol>
-
-    <!-- Pixel Info -->
     <symbol id="px-info" viewBox="0 0 16 16">
       <rect x="4" y="1" width="8" height="14" fill="#16a34a"/>
       <rect x="7" y="3" width="2" height="2" fill="#ffffff"/>
@@ -569,28 +588,40 @@
 
   <header>
     <div class="nav-inner">
-      <div class="brand" id="goHomeBrand">
-        <svg class="px-icon" width="28" height="28"><use href="#px-grass"></use></svg>
-        <div>Minecraft<span>LYN</span></div>
+      <div class="nav-left"></div>
+
+      <div class="brand-center" id="goHomeBrand" title="MinecraftLYN Home">
+        <img
+          class="brand-logo-img"
+          src="https://raw.githubusercontent.com/minecraftlyn/Mcphoto/main/bitmap2216761670976185018.png"
+          alt="MinecraftLYN Logo"
+        />
       </div>
-      <div class="nav-actions">
-        <button class="nav-btn active" id="navHomeBtn">
-          <svg class="px-icon" width="15" height="15"><use href="#px-home"></use></svg> Home
-        </button>
-        <button class="nav-btn" id="navFavBtn">
-          <svg class="px-icon" width="15" height="15"><use href="#px-heart"></use></svg> Favorites <span class="badge-dot" id="favCount">0</span>
-        </button>
-        <button class="nav-btn" id="navAboutBtn">
-          <svg class="px-icon" width="15" height="15"><use href="#px-info"></use></svg> About
-        </button>
+
+      <div class="nav-right">
         <div class="notif-wrap">
-          <button class="nav-btn" id="notifBtn" aria-label="Notifications">
-            <svg class="px-icon" width="15" height="15"><use href="#px-bell"></use></svg>
+          <button class="icon-btn" id="notifBtn" aria-label="Notifications" title="Updates">
+            <svg class="px-icon" width="17" height="17"><use href="#px-bell"></use></svg>
           </button>
           <div class="notif-panel" id="notifPanel">
             <h4>Latest Updates</h4>
             <div id="notifList">Loading...</div>
           </div>
+        </div>
+
+        <button class="icon-btn" id="hamburgerBtn" aria-label="Menu" title="Menu">☰</button>
+
+        <div class="menu-dropdown" id="hamburgerMenu">
+          <button class="menu-item active" id="menuHomeBtn">
+            <span class="menu-item-left"><svg class="px-icon" width="15" height="15"><use href="#px-home"></use></svg> Home</span>
+          </button>
+          <button class="menu-item" id="menuFavBtn">
+            <span class="menu-item-left"><svg class="px-icon" width="15" height="15"><use href="#px-heart"></use></svg> Favorites</span>
+            <span class="badge-dot" id="favCount">0</span>
+          </button>
+          <button class="menu-item" id="menuAboutBtn">
+            <span class="menu-item-left"><svg class="px-icon" width="15" height="15"><use href="#px-info"></use></svg> About</span>
+          </button>
         </div>
       </div>
     </div>
@@ -600,8 +631,10 @@
     <!-- HOME / FAVORITES VIEW -->
     <section id="listView">
       <div class="hero">
-        <h1 id="listHeading" class="pixel-font">MINECRAFT RESOURCE HUB</h1>
-        <p id="listSub">Addons, Shaders, Maps, Texture Packs & Mods</p>
+        <div class="hero-inner">
+          <h1 id="listHeading">Minecraft Resources</h1>
+          <p id="listSub">Addons, Shaders, Maps, Textures & Mods</p>
+        </div>
       </div>
 
       <div class="toolbar">
@@ -634,9 +667,9 @@
       <div class="detail-card">
         <h2 class="detail-title" style="color: var(--green-dark);">About MinecraftLYN</h2>
         <p class="detail-desc">
-MinecraftLYN is a clean Minecraft Resource Hub built with a bright grass & emerald style for finding Addons, Shaders, Maps, Texture Packs, and Mods.
+MinecraftLYN is a clean Minecraft Resource Hub for finding Addons, Shaders, Maps, Texture Packs, and Mods quickly on mobile and desktop.
 
-Each resource page includes screenshots, version tags, installation steps, ratings, community comments, and a report button if a download link breaks.
+Each resource page includes screenshots, version compatibility, installation steps, ratings, community comments, and a report button if a download link breaks.
         </p>
         <h3 class="detail-section-title">How to Install .mcaddon / .mcpack / .mcworld</h3>
         <ol class="step-list">
@@ -736,9 +769,14 @@ Each resource page includes screenshots, version tags, installation steps, ratin
       }[m]));
     }
 
-    function setActiveNav(id) {
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    function setActiveMenu(id) {
+      document.querySelectorAll(".menu-item").forEach(b => b.classList.remove("active"));
       if (id) document.getElementById(id)?.classList.add("active");
+    }
+
+    function closeDropdowns() {
+      document.getElementById("hamburgerMenu").classList.remove("open");
+      document.getElementById("notifPanel").classList.remove("open");
     }
 
     async function loadResources() {
@@ -772,7 +810,7 @@ Each resource page includes screenshots, version tags, installation steps, ratin
       `).join("");
       list.querySelectorAll(".notif-item").forEach(el => {
         el.onclick = () => {
-          document.getElementById("notifPanel").classList.remove("open");
+          closeDropdowns();
           openDetail(el.dataset.openId, true);
         };
       });
@@ -794,10 +832,10 @@ Each resource page includes screenshots, version tags, installation steps, ratin
         return true;
       });
 
-      document.getElementById("listHeading").textContent = currentViewMode === "favorites" ? "YOUR FAVORITES" : "MINECRAFT RESOURCE HUB";
+      document.getElementById("listHeading").textContent = currentViewMode === "favorites" ? "Favorites" : "Minecraft Resources";
       document.getElementById("listSub").textContent = currentViewMode === "favorites"
-        ? "Saved addons & resources stored on your device"
-        : "Addons, Shaders, Maps, Texture Packs & Mods";
+        ? "Saved resources on this device"
+        : "Addons, Shaders, Maps, Textures & Mods";
 
       if (!items.length) {
         grid.innerHTML = "";
@@ -811,6 +849,7 @@ Each resource page includes screenshots, version tags, installation steps, ratin
         const dl = r.downloads || 0;
         const avg = r.ratingCount ? (r.ratingSum / r.ratingCount).toFixed(1) : "—";
         const thumb = r.thumbnailUrl || "https://via.placeholder.com/640x360/ecfdf5/16a34a?text=MinecraftLYN";
+        const shortDesc = (r.description || "").trim() || "Tap to view details, screenshots & download.";
         return `
           <article class="card" data-id="${r.id}">
             <img class="card-thumb" src="${esc(thumb)}" alt="${esc(r.title)}" loading="lazy" />
@@ -821,6 +860,7 @@ Each resource page includes screenshots, version tags, installation steps, ratin
                   <svg class="px-icon" width="16" height="16"><use href="${isFav ? "#px-heart" : "#px-heart-empty"}"></use></svg>
                 </button>
               </div>
+              <p class="card-short-desc">${esc(shortDesc)}</p>
               <div class="tags">
                 <span class="tag">${esc(r.category || "addon")}</span>
                 ${r.mcVersion ? `<span class="tag lime">${esc(r.mcVersion)}</span>` : ""}
@@ -875,7 +915,7 @@ Each resource page includes screenshots, version tags, installation steps, ratin
         if (!res) return;
         activeResource = res;
         currentViewMode = "detail";
-        setActiveNav(null);
+        setActiveMenu(null);
         if (pushUrl) {
           history.pushState({ id }, "", `?id=${encodeURIComponent(id)}`);
         }
@@ -1054,30 +1094,49 @@ Each resource page includes screenshots, version tags, installation steps, ratin
 
     function goHome() {
       currentViewMode = "home";
-      setActiveNav("navHomeBtn");
+      setActiveMenu("menuHomeBtn");
+      closeDropdowns();
       history.pushState({}, "", window.location.pathname);
       showSection("listView");
       renderList();
     }
 
     document.getElementById("goHomeBrand").onclick = goHome;
-    document.getElementById("navHomeBtn").onclick = goHome;
+    document.getElementById("menuHomeBtn").onclick = goHome;
     document.getElementById("aboutHomeLink").onclick = goHome;
     document.getElementById("aboutBackBtn").onclick = goHome;
 
-    document.getElementById("navFavBtn").onclick = () => {
+    document.getElementById("menuFavBtn").onclick = () => {
       currentViewMode = "favorites";
-      setActiveNav("navFavBtn");
+      setActiveMenu("menuFavBtn");
+      closeDropdowns();
       history.pushState({}, "", window.location.pathname);
       showSection("listView");
       renderList();
     };
 
-    document.getElementById("navAboutBtn").onclick = () => {
+    document.getElementById("menuAboutBtn").onclick = () => {
       currentViewMode = "about";
-      setActiveNav("navAboutBtn");
+      setActiveMenu("menuAboutBtn");
+      closeDropdowns();
       showSection("aboutView");
     };
+
+    document.getElementById("hamburgerBtn").onclick = (e) => {
+      e.stopPropagation();
+      document.getElementById("notifPanel").classList.remove("open");
+      document.getElementById("hamburgerMenu").classList.toggle("open");
+    };
+
+    document.getElementById("notifBtn").onclick = (e) => {
+      e.stopPropagation();
+      document.getElementById("hamburgerMenu").classList.remove("open");
+      document.getElementById("notifPanel").classList.toggle("open");
+    };
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".nav-right")) closeDropdowns();
+    });
 
     document.getElementById("searchInput").oninput = renderList;
     document.querySelectorAll(".cat-btn").forEach(btn => {
@@ -1087,14 +1146,6 @@ Each resource page includes screenshots, version tags, installation steps, ratin
         btn.classList.add("active");
         renderList();
       };
-    });
-
-    document.getElementById("notifBtn").onclick = (e) => {
-      e.stopPropagation();
-      document.getElementById("notifPanel").classList.toggle("open");
-    };
-    document.addEventListener("click", (e) => {
-      if (!e.target.closest(".notif-wrap")) document.getElementById("notifPanel").classList.remove("open");
     });
 
     document.getElementById("lightbox").onclick = () => document.getElementById("lightbox").classList.add("hidden");
