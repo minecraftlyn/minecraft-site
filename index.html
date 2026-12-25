@@ -1,18 +1,23 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MinecraftLYN | Bedrock Addons & Shaders</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MinecraftLYN | Resource Hub</title>
   <style>
     :root {
-      --bg-dark: #050811;
-      --bg-card: rgba(15, 23, 42, 0.78);
-      --border: rgba(0, 240, 255, 0.16);
-      --accent: #00f0ff;
-      --accent-green: #10b981;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
+      --bg-dark: #060d09;
+      --bg-panel: rgba(12, 24, 17, 0.88);
+      --bg-card: rgba(14, 29, 20, 0.92);
+      --border: rgba(16, 185, 129, 0.22);
+      --border-strong: rgba(16, 185, 129, 0.48);
+      --accent: #10b981;
+      --accent-lime: #84cc16;
+      --accent-dark: #065f46;
+      --text-main: #ecfdf5;
+      --text-muted: #86a394;
+      --danger: #ef4444;
+      --gold: #f59e0b;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -20,260 +25,997 @@
     body {
       background-color: var(--bg-dark);
       background-image:
-        radial-gradient(circle at 15% 15%, rgba(0, 240, 255, 0.08) 0%, transparent 40%),
-        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.08) 0%, transparent 40%);
+        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.10) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(132, 204, 22, 0.07) 0%, transparent 45%);
       color: var(--text-main);
       min-height: 100vh;
-      padding-bottom: 40px;
+      line-height: 1.5;
     }
 
-    .navbar {
-      position: sticky; top: 0; z-index: 100;
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 14px 20px;
-      background: rgba(5, 8, 17, 0.88);
+    /* Top Loading Progress Bar */
+    #top-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-lime));
+      box-shadow: 0 0 12px var(--accent);
+      z-index: 9999;
+      transition: width 0.25s ease, opacity 0.25s ease;
+      opacity: 0;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 16px 48px; }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
       backdrop-filter: blur(12px);
+      background: rgba(6, 13, 9, 0.85);
       border-bottom: 1px solid var(--border);
     }
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+    }
+    .brand-cube {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #22c55e 0%, #22c55e 36%, #5c3d2e 37%, #3e2723 100%);
+      border: 2px solid #86efac;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
+      flex-shrink: 0;
+    }
+    .brand span { color: var(--accent-lime); }
 
-    .brand { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
-    .brand span {
-      background: linear-gradient(90deg, var(--accent), var(--accent-green));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-btn {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+    .nav-btn:hover, .nav-btn.active {
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.16);
+      color: #a7f3d0;
+    }
+    .badge-dot {
+      background: var(--accent-lime);
+      color: #052e16;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 99px;
     }
 
-    .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+    /* Notification Dropdown */
+    .notif-wrap { position: relative; }
+    .notif-panel {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 42px;
+      width: 290px;
+      background: #0a1610;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      z-index: 200;
+    }
+    .notif-panel.open { display: block; }
+    .notif-panel h4 { font-size: 0.9rem; margin-bottom: 8px; color: var(--accent-lime); }
+    .notif-item {
+      padding: 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(16, 185, 129, 0.1);
+      font-size: 0.83rem;
+    }
+    .notif-item:hover { background: rgba(16, 185, 129, 0.12); }
+    .notif-item small { color: var(--text-muted); display: block; }
 
+    /* Hero */
     .hero {
-      text-align: center; padding: 30px 16px; margin-bottom: 22px;
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 28px 0 18px;
+      text-align: center;
     }
-    .hero h1 { font-size: 26px; margin-bottom: 8px; }
-    .hero p { color: var(--text-muted); font-size: 14px; max-width: 540px; margin: 0 auto; }
-
-    .filter-bar { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; align-items: center; }
-    .search-input {
-      flex: 1; min-width: 230px; padding: 12px 16px;
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 10px; color: #fff; font-size: 14px; outline: none;
+    .hero h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      background: linear-gradient(90deg, #ecfdf5, #6ee7b7, #bef264);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
-    .search-input:focus { border-color: var(--accent); }
+    .hero p { color: var(--text-muted); font-size: 0.92rem; }
 
-    .category-pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
-    .pill {
-      padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
-      background: var(--bg-card); border: 1px solid rgba(255,255,255,0.1);
-      color: var(--text-muted); cursor: pointer; white-space: nowrap;
+    /* Search & Filters */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
     }
-    .pill.active { background: rgba(0, 240, 255, 0.15); color: var(--accent); border-color: var(--accent); }
-
-    .resource-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
-
-    .res-card {
-      background: var(--bg-card); border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 14px; overflow: hidden; cursor: pointer;
-      transition: all 0.25s; display: flex; flex-direction: column;
+    .search-box {
+      width: 100%;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
     }
-    .res-card:hover { border-color: var(--accent); transform: translateY(-4px); }
-
-    .res-thumb { width: 100%; height: 155px; object-fit: cover; background: #0f172a; }
-    .res-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
-
-    .res-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .badge { padding: 4px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; }
-    .badge-Addon { background: rgba(0, 240, 255, 0.15); color: var(--accent); }
-    .badge-Shader { background: rgba(168, 85, 247, 0.15); color: #c084fc; }
-    .badge-Map { background: rgba(16, 185, 129, 0.15); color: #34d399; }
-    .badge-Texture { background: rgba(249, 115, 22, 0.15); color: #fb923c; }
-    .trending-tag { font-size: 10px; color: #facc15; font-weight: 700; }
-
-    .res-title { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 6px; }
-    .res-desc { font-size: 12px; color: var(--text-muted); line-height: 1.45; margin-bottom: 14px; flex: 1; }
-    .res-footer {
-      display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted);
-      padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.06);
+    .search-box:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
+    .cats {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .cat-btn {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+    .cat-btn.active, .cat-btn:hover {
+      background: var(--accent);
+      color: #052e16;
+      border-color: var(--accent-lime);
     }
 
-    /* Detail Modal */
-    .modal-overlay {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85);
-      backdrop-filter: blur(6px); display: none; justify-content: center; align-items: center;
-      z-index: 1000; padding: 16px;
+    /* Cards Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
     }
-    .modal-overlay.open { display: flex; }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.15);
+    }
+    .card-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      background: #0c1f14;
+      display: block;
+    }
+    .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-title { font-size: 1rem; font-weight: 700; color: var(--text-main); }
+    .fav-icon {
+      background: transparent;
+      border: none;
+      font-size: 1.15rem;
+      cursor: pointer;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      text-transform: uppercase;
+    }
+    .tag.lime { background: rgba(132, 204, 22, 0.14); color: #bef264; border-color: rgba(132, 204, 22, 0.3); }
+    .card-stats {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid rgba(16, 185, 129, 0.12);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
 
+    /* Views */
+    .hidden { display: none !important; }
+
+    /* Breadcrumb */
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin: 18px 0;
+    }
+    .breadcrumb a { color: var(--accent-lime); text-decoration: none; cursor: pointer; font-weight: 600; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    /* Detail Page */
+    .detail-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .detail-hero-img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      background: #0b1b12;
+    }
+    .detail-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 10px; }
+    .detail-desc { color: #d1fae5; margin: 14px 0; white-space: pre-wrap; font-size: 0.94rem; }
+    .detail-section-title { font-size: 1rem; font-weight: 700; color: var(--accent-lime); margin: 16px 0 8px; }
+    .feature-list, .step-list { padding-left: 18px; color: #d1fae5; font-size: 0.92rem; }
+    .feature-list li, .step-list li { margin-bottom: 6px; }
+
+    /* Screenshot Gallery */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .gallery img {
+      width: 100%;
+      aspect-ratio: 16/9;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .gallery img:hover { transform: scale(1.03); border-color: var(--accent-lime); }
+
+    /* Action Buttons */
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #059669);
+      color: #052e16;
+      border: 1px solid var(--accent-lime);
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-secondary {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    /* Rating & Comments */
+    .star-picker { display: flex; gap: 6px; margin-bottom: 10px; }
+    .star-btn {
+      font-size: 1.5rem;
+      background: none;
+      border: none;
+      color: #374151;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .star-btn.active { color: var(--gold); transform: scale(1.1); }
+    .field-input, .field-textarea {
+      width: 100%;
+      background: #07120c;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+    .comment-item {
+      background: #08150e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .comment-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      margin-bottom: 4px;
+    }
+    .comment-head strong { color: #6ee7b7; }
+    .comment-stars { color: var(--gold); }
+    .comment-text { font-size: 0.9rem; color: #e2e8f0; white-space: pre-wrap; }
+
+    /* Lightbox & Report Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
     .modal-box {
-      background: #0b1329; border: 1px solid var(--border); border-radius: 16px;
-      width: 100%; max-width: 560px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden;
+      background: #0a1610;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 20px;
+      width: 100%;
+      max-width: 440px;
     }
-    .modal-header {
-      padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,0.08);
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .modal-body { padding: 20px; overflow-y: auto; flex: 1; }
-    .modal-footer {
-      padding: 14px 20px; border-top: 1px solid rgba(255,255,255,0.08);
-      display: flex; gap: 10px; justify-content: flex-end;
+    .lightbox-img {
+      max-width: 95vw;
+      max-height: 88vh;
+      border-radius: 10px;
+      border: 2px solid var(--accent);
     }
 
-    .btn {
-      padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 700;
-      cursor: pointer; border: none; text-decoration: none; display: inline-flex; align-items: center;
+    .empty { text-align: center; padding: 48px 16px; color: var(--text-muted); }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #065f46;
+      color: #ecfdf5;
+      border: 1px solid var(--accent-lime);
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      z-index: 2000;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
     }
-    .btn-ghost { background: #111c38; color: var(--text-muted); border: 1px solid #1e293b; }
-    .btn-primary { background: linear-gradient(135deg, var(--accent), #0284c7); color: #020617; }
-
-    .detail-cover { width: 100%; height: 200px; object-fit: cover; border-radius: 10px; margin-bottom: 14px; }
-    .detail-list { list-style: none; margin: 8px 0 16px 0; }
-    .detail-list li { padding: 5px 0; font-size: 13px; color: #cbd5e1; display: flex; gap: 8px; }
   </style>
 </head>
 <body>
+  <div id="top-progress"></div>
 
-  <nav class="navbar">
-    <div class="brand"><span>MinecraftLYN</span> Hub</div>
-  </nav>
-
-  <div class="container">
-    <div class="hero">
-      <h1>Bedrock Addons & Shaders</h1>
-      <p>Browse and download Minecraft PE/Bedrock addons, shaders, maps, and texture packs.</p>
-    </div>
-
-    <div class="filter-bar">
-      <input type="text" id="searchInput" class="search-input" placeholder="Search addons, shaders, maps..." oninput="renderList()">
-      <div class="category-pills">
-        <div class="pill active" onclick="setCategory('All', this)">All</div>
-        <div class="pill" onclick="setCategory('Addon', this)">Addons</div>
-        <div class="pill" onclick="setCategory('Shader', this)">Shaders</div>
-        <div class="pill" onclick="setCategory('Map', this)">Maps</div>
-        <div class="pill" onclick="setCategory('Texture', this)">Textures</div>
+  <header>
+    <div class="nav-inner">
+      <div class="brand" id="goHomeBrand">
+        <div class="brand-cube"></div>
+        <div>Minecraft<span>LYN</span></div>
+      </div>
+      <div class="nav-actions">
+        <button class="nav-btn active" id="navHomeBtn">🏠 Home</button>
+        <button class="nav-btn" id="navFavBtn">❤️ Favorites <span class="badge-dot" id="favCount">0</span></button>
+        <button class="nav-btn" id="navAboutBtn">ℹ️ About</button>
+        <div class="notif-wrap">
+          <button class="nav-btn" id="notifBtn" aria-label="Notifications">🔔</button>
+          <div class="notif-panel" id="notifPanel">
+            <h4>Latest Updates</h4>
+            <div id="notifList">Loading...</div>
+          </div>
+        </div>
       </div>
     </div>
+  </header>
 
-    <div class="resource-grid" id="resourceGrid">
-      <p style="color:var(--text-muted); grid-column:1/-1; text-align:center; padding:40px;">Loading resources...</p>
-    </div>
+  <main class="container">
+    <!-- HOME / FAVORITES VIEW -->
+    <section id="listView">
+      <div class="hero">
+        <h1 id="listHeading">Minecraft Resource Hub</h1>
+        <p id="listSub">Addons, Shaders, Maps, Texture Packs & Mods</p>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" class="search-box" id="searchInput" placeholder="Search addons, shaders, maps..." />
+        <div class="cats" id="categoryBar">
+          <button class="cat-btn active" data-cat="all">All</button>
+          <button class="cat-btn" data-cat="addon">Addons</button>
+          <button class="cat-btn" data-cat="shader">Shaders</button>
+          <button class="cat-btn" data-cat="map">Maps</button>
+          <button class="cat-btn" data-cat="texture">Textures</button>
+          <button class="cat-btn" data-cat="mod">Mods</button>
+        </div>
+      </div>
+
+      <div id="resourceGrid" class="grid"></div>
+      <div id="emptyState" class="empty hidden">No resources found.</div>
+    </section>
+
+    <!-- DEDICATED DETAIL PAGE VIEW -->
+    <section id="detailView" class="hidden">
+      <div class="breadcrumb" id="breadcrumbBar"></div>
+      <div id="detailContent"></div>
+    </section>
+
+    <!-- ABOUT VIEW -->
+    <section id="aboutView" class="hidden">
+      <div class="breadcrumb">
+        <a id="aboutHomeLink">🏠 Home</a> <span>»</span> <span>About</span>
+      </div>
+      <div class="detail-card">
+        <h2 class="detail-title" style="color: var(--accent-lime);">About MinecraftLYN</h2>
+        <p class="detail-desc">
+MinecraftLYN is a community-focused Minecraft Resource Hub created to make finding Addons, Shaders, Maps, Texture Packs, and Mods fast, clean, and easy on both mobile and desktop.
+
+Every resource page includes screenshots, version compatibility, installation steps, ratings, community comments, and a quick report option if a download link ever breaks.
+        </p>
+        <h3 class="detail-section-title">How to Install .mcaddon / .mcpack / .mcworld</h3>
+        <ol class="step-list">
+          <li>Click <strong>Download Now</strong> on any resource page.</li>
+          <li>Once downloaded, tap the file or open it with Minecraft.</li>
+          <li>Wait for Minecraft to display <em>"Import started"</em> and <em>"Successfully imported"</em>.</li>
+          <li>Activate the pack inside your World Settings under Behavior/Resource Packs.</li>
+        </ol>
+        <div class="action-row">
+          <button class="btn-primary" id="aboutBackBtn">← Back to Resources</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- LIGHTBOX -->
+  <div id="lightbox" class="modal-backdrop hidden">
+    <img id="lightboxImg" class="lightbox-img" src="" alt="Screenshot preview" />
   </div>
 
-  <!-- Detail Modal -->
-  <div class="modal-overlay" id="detailModal">
+  <!-- REPORT MODAL -->
+  <div id="reportModal" class="modal-backdrop hidden">
     <div class="modal-box">
-      <div class="modal-header">
-        <h3 id="detTitle">Title</h3>
-        <button class="btn btn-ghost" onclick="closeModal()">&times;</button>
-      </div>
-      <div class="modal-body" id="detailBody"></div>
-      <div class="modal-footer">
-        <button class="btn btn-ghost" onclick="closeModal()">Close</button>
-        <a id="detDownload" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Download Now</a>
+      <h3 style="margin-bottom: 10px; color: #fca5a5;">🚩 Report an Issue</h3>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;" id="reportTargetName"></p>
+      <select id="reportReason" class="field-input">
+        <option value="Broken Download Link">Broken Download Link</option>
+        <option value="Addon Not Working">Addon Not Working / Crash</option>
+        <option value="Wrong Version Info">Wrong Version Info</option>
+        <option value="Other">Other</option>
+      </select>
+      <textarea id="reportNote" class="field-textarea" rows="3" placeholder="Details (optional)..."></textarea>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="btn-secondary" id="reportCancelBtn">Cancel</button>
+        <button class="btn-danger" id="reportSubmitBtn">Submit Report</button>
       </div>
     </div>
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-    import { getFirestore, collection, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, getDocs, doc, getDoc, addDoc, updateDoc,
+      increment, serverTimestamp, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyA2PCcZVyswD1iciMH75zT7WueNGCiiyEc",
       authDomain: "minecraftlyn-9e05d.firebaseapp.com",
       projectId: "minecraftlyn-9e05d",
       storageBucket: "minecraftlyn-9e05d.firebasestorage.app",
-      messagingSenderId: "80934400659",
-      appId: "1:80934400659:web:742a3f8145bd7ae04d8cda",
-      measurementId: "G-99RFL60TUX"
+      messagingSenderId: "100000000000",
+      appId: "1:100000000000:web:placeholder"
     };
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
     let allResources = [];
-    let currentCat = 'All';
-    const fallbackImg = 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&q=80';
+    let currentCategory = "all";
+    let currentViewMode = "home"; // home | favorites | detail | about
+    let activeResource = null;
+    let selectedStars = 5;
 
-    const q = query(collection(db, "resources"), orderBy("createdAt", "desc"));
-    onSnapshot(q, (snap) => {
-      allResources = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      renderList();
-    }, (err) => {
-      document.getElementById('resourceGrid').innerHTML =
-        `<p style="color:#fb7185; grid-column:1/-1; text-align:center; padding:30px;">Could not load resources: ${err.message}</p>`;
-    });
-
-    window.setCategory = function(cat, el) {
-      currentCat = cat;
-      document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
-      el.classList.add('active');
-      renderList();
+    const FAV_KEY = "mclyn_favorites_v1";
+    const getFavs = () => JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
+    const saveFavs = (arr) => {
+      localStorage.setItem(FAV_KEY, JSON.stringify(arr));
+      document.getElementById("favCount").textContent = arr.length;
     };
 
-    window.renderList = function() {
-      const term = document.getElementById('searchInput').value.trim().toLowerCase();
-      const grid = document.getElementById('resourceGrid');
-      const items = allResources.filter(r => {
-        const matchCat = currentCat === 'All' || r.category === currentCat;
-        const matchText = !term ||
-          (r.title && r.title.toLowerCase().includes(term)) ||
-          (r.shortDesc && r.shortDesc.toLowerCase().includes(term));
-        return matchCat && matchText;
-      });
+    function showToast(msg) {
+      const t = document.createElement("div");
+      t.className = "toast";
+      t.textContent = msg;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 2200);
+    }
 
-      if (!items.length) {
-        grid.innerHTML = `<p style="color:var(--text-muted); grid-column:1/-1; text-align:center; padding:40px;">No resources found.</p>`;
+    function runProgressBar(callback) {
+      const bar = document.getElementById("top-progress");
+      bar.style.opacity = "1";
+      bar.style.width = "35%";
+      setTimeout(() => { bar.style.width = "78%"; }, 90);
+      setTimeout(() => {
+        bar.style.width = "100%";
+        if (callback) callback();
+      }, 220);
+      setTimeout(() => {
+        bar.style.opacity = "0";
+        setTimeout(() => { bar.style.width = "0%"; }, 220);
+      }, 420);
+    }
+
+    function esc(str = "") {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function setActiveNav(id) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (id) document.getElementById(id)?.classList.add("active");
+    }
+
+    async function loadResources() {
+      const snap = await getDocs(collection(db, "resources"));
+      allResources = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      allResources.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+      renderNotifications();
+      saveFavs(getFavs());
+
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("id");
+      if (id) {
+        const found = allResources.find(r => r.id === id);
+        if (found) {
+          openDetail(found.id, false);
+          return;
+        }
+      }
+      renderList();
+    }
+
+    function renderNotifications() {
+      const list = document.getElementById("notifList");
+      const latest = allResources.slice(0, 5);
+      if (!latest.length) {
+        list.innerHTML = "<small style='color:var(--text-muted)'>No updates yet.</small>";
         return;
       }
+      list.innerHTML = latest.map(r => `
+        <div class="notif-item" data-open-id="${r.id}">
+          <strong>${esc(r.title || "Untitled")}</strong>
+          <small>New ${(r.category || "addon").toUpperCase()} • ${esc(r.mcVersion || "MC")}</small>
+        </div>
+      `).join("");
+      list.querySelectorAll(".notif-item").forEach(el => {
+        el.onclick = () => {
+          document.getElementById("notifPanel").classList.remove("open");
+          openDetail(el.dataset.openId, true);
+        };
+      });
+    }
 
-      grid.innerHTML = items.map(r => `
-        <div class="res-card" onclick="openDetail('${r.id}')">
-          <img src="${r.thumb || fallbackImg}" class="res-thumb" alt="${r.title || ''}" onerror="this.src='${fallbackImg}'">
-          <div class="res-body">
-            <div class="res-meta">
-              <span class="badge badge-${r.category || 'Addon'}">${r.category || 'Addon'}</span>
-              ${r.trending ? '<span class="trending-tag">★ TRENDING</span>' : ''}
+    function renderList() {
+      const search = document.getElementById("searchInput").value.trim().toLowerCase();
+      const favs = getFavs();
+      const grid = document.getElementById("resourceGrid");
+      const empty = document.getElementById("emptyState");
+
+      let items = allResources.filter(r => {
+        if (currentViewMode === "favorites" && !favs.includes(r.id)) return false;
+        if (currentCategory !== "all" && (r.category || "").toLowerCase() !== currentCategory) return false;
+        if (search) {
+          const hay = `${r.title || ""} ${r.description || ""} ${r.category || ""} ${r.mcVersion || ""}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("listHeading").textContent = currentViewMode === "favorites" ? "Your Favorites" : "Minecraft Resource Hub";
+      document.getElementById("listSub").textContent = currentViewMode === "favorites"
+        ? "Saved addons & resources stored on your device"
+        : "Addons, Shaders, Maps, Texture Packs & Mods";
+
+      if (!items.length) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      grid.innerHTML = items.map(r => {
+        const isFav = favs.includes(r.id);
+        const dl = r.downloads || 0;
+        const avg = r.ratingCount ? (r.ratingSum / r.ratingCount).toFixed(1) : "—";
+        const thumb = r.thumbnailUrl || "https://via.placeholder.com/640x360/0b1b12/10b981?text=MinecraftLYN";
+        return `
+          <article class="card" data-id="${r.id}">
+            <img class="card-thumb" src="${esc(thumb)}" alt="${esc(r.title)}" loading="lazy" />
+            <div class="card-body">
+              <div class="card-top">
+                <div class="card-title">${esc(r.title || "Untitled")}</div>
+                <button class="fav-icon" data-fav-id="${r.id}" title="Save to Favorites">${isFav ? "❤️" : "🤍"}</button>
+              </div>
+              <div class="tags">
+                <span class="tag">${esc(r.category || "addon")}</span>
+                ${r.mcVersion ? `<span class="tag lime">${esc(r.mcVersion)}</span>` : ""}
+              </div>
+              <div class="card-stats">
+                <span>⬇️ ${dl}</span>
+                <span>⭐ ${avg}</span>
+              </div>
             </div>
-            <div class="res-title">${r.title || ''}</div>
-            <div class="res-desc">${r.shortDesc || ''}</div>
-            <div class="res-footer">
-              <span>${r.version || 'v1.0'} · ${r.format || '.mcaddon'}</span>
-              <span>MC ${r.mcVer || '1.21+'}</span>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".card").forEach(card => {
+        card.onclick = (e) => {
+          if (e.target.closest(".fav-icon")) return;
+          openDetail(card.dataset.id, true);
+        };
+      });
+      grid.querySelectorAll(".fav-icon").forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          toggleFav(btn.dataset.favId);
+          renderList();
+        };
+      });
+    }
+
+    function toggleFav(id) {
+      let favs = getFavs();
+      if (favs.includes(id)) {
+        favs = favs.filter(x => x !== id);
+        showToast("Removed from Favorites");
+      } else {
+        favs.push(id);
+        showToast("Saved to Favorites");
+      }
+      saveFavs(favs);
+    }
+
+    function showSection(sectionId) {
+      document.getElementById("listView").classList.add("hidden");
+      document.getElementById("detailView").classList.add("hidden");
+      document.getElementById("aboutView").classList.add("hidden");
+      document.getElementById(sectionId).classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function openDetail(id, pushUrl = true) {
+      runProgressBar(async () => {
+        const res = allResources.find(r => r.id === id);
+        if (!res) return;
+        activeResource = res;
+        currentViewMode = "detail";
+        setActiveNav(null);
+        if (pushUrl) {
+          history.pushState({ id }, "", `?id=${encodeURIComponent(id)}`);
+        }
+
+        const catLabel = (res.category || "addon").toUpperCase();
+        document.getElementById("breadcrumbBar").innerHTML = `
+          <a id="bcHome">🏠 Home</a>
+          <span>»</span>
+          <a id="bcCat">${esc(catLabel)}</a>
+          <span>»</span>
+          <span>${esc(res.title || "Resource")}</span>
+        `;
+        document.getElementById("bcHome").onclick = goHome;
+        document.getElementById("bcCat").onclick = () => {
+          currentCategory = (res.category || "all").toLowerCase();
+          document.querySelectorAll(".cat-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === currentCategory));
+          goHome();
+        };
+
+        const isFav = getFavs().includes(res.id);
+        const dl = res.downloads || 0;
+        const avg = res.ratingCount ? `${(res.ratingSum / res.ratingCount).toFixed(1)} (${res.ratingCount})` : "No ratings yet";
+        const screenshots = Array.isArray(res.screenshots) ? res.screenshots.filter(Boolean) : [];
+        const features = Array.isArray(res.features) ? res.features.filter(Boolean) : [];
+        const steps = Array.isArray(res.installSteps) ? res.installSteps.filter(Boolean) : [];
+
+        document.getElementById("detailContent").innerHTML = `
+          <div class="detail-card">
+            ${res.thumbnailUrl ? `<img class="detail-hero-img" src="${esc(res.thumbnailUrl)}" alt="${esc(res.title)}" />` : ""}
+            <h1 class="detail-title">${esc(res.title || "Untitled")}</h1>
+            <div class="tags" style="margin-bottom:10px;">
+              <span class="tag">${esc(catLabel)}</span>
+              ${res.fileFormat ? `<span class="tag">${esc(res.fileFormat)} ${res.fileSize ? "· " + esc(res.fileSize) : ""}</span>` : ""}
+              ${res.mcVersion ? `<span class="tag lime">${esc(res.mcVersion)}</span>` : ""}
+              <span class="tag">⬇️ <span id="detailDlCount">${dl}</span> Downloads</span>
+              <span class="tag">⭐ <span id="detailAvgRating">${avg}</span></span>
+            </div>
+
+            <div class="detail-desc">${esc(res.description || "")}</div>
+
+            ${screenshots.length ? `
+              <h3 class="detail-section-title">Screenshots</h3>
+              <div class="gallery">
+                ${screenshots.map(url => `<img src="${esc(url)}" alt="Screenshot" data-lb="${esc(url)}" loading="lazy" />`).join("")}
+              </div>
+            ` : ""}
+
+            ${features.length ? `
+              <h3 class="detail-section-title">Features</h3>
+              <ul class="feature-list">${features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
+            ` : ""}
+
+            ${steps.length ? `
+              <h3 class="detail-section-title">Installation Steps</h3>
+              <ol class="step-list">${steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+            ` : ""}
+
+            <div class="action-row">
+              <button class="btn-primary" id="downloadBtn">⬇️ Download Now</button>
+              <button class="btn-secondary" id="detailFavBtn">${isFav ? "❤️ Saved" : "🤍 Save"}</button>
+              <button class="btn-secondary" id="shareBtn">🔗 Share Link</button>
+              <button class="btn-danger" id="openReportBtn">🚩 Report Issue</button>
             </div>
           </div>
-        </div>
-      `).join('');
+
+          <div class="detail-card">
+            <h3 class="detail-section-title" style="margin-top:0;">Rate & Leave a Comment</h3>
+            <div class="star-picker" id="starPicker">
+              ${[1,2,3,4,5].map(n => `<button class="star-btn ${n <= selectedStars ? "active" : ""}" data-star="${n}">★</button>`).join("")}
+            </div>
+            <input type="text" id="commentName" class="field-input" placeholder="Your name (e.g. Steve)" maxlength="40" />
+            <textarea id="commentText" class="field-textarea" rows="3" placeholder="Write your review or comment..."></textarea>
+            <button class="btn-primary" id="submitCommentBtn">Post Comment</button>
+
+            <h3 class="detail-section-title">Community Comments</h3>
+            <div id="commentsList"><small style="color:var(--text-muted)">Loading comments...</small></div>
+          </div>
+        `;
+
+        showSection("detailView");
+
+        // Gallery Lightbox
+        document.querySelectorAll("[data-lb]").forEach(img => {
+          img.onclick = () => {
+            document.getElementById("lightboxImg").src = img.dataset.lb;
+            document.getElementById("lightbox").classList.remove("hidden");
+          };
+        });
+
+        // Download + Counter
+        document.getElementById("downloadBtn").onclick = async () => {
+          if (res.downloadUrl) window.open(res.downloadUrl, "_blank", "noopener");
+          try {
+            await updateDoc(doc(db, "resources", res.id), { downloads: increment(1) });
+            res.downloads = (res.downloads || 0) + 1;
+            document.getElementById("detailDlCount").textContent = res.downloads;
+          } catch (e) { console.error("Download counter error:", e); }
+        };
+
+        // Favorite
+        document.getElementById("detailFavBtn").onclick = () => {
+          toggleFav(res.id);
+          const nowFav = getFavs().includes(res.id);
+          document.getElementById("detailFavBtn").textContent = nowFav ? "❤️ Saved" : "🤍 Save";
+        };
+
+        // Share
+        document.getElementById("shareBtn").onclick = () => {
+          navigator.clipboard?.writeText(window.location.href);
+          showToast("Link copied to clipboard!");
+        };
+
+        // Report
+        document.getElementById("openReportBtn").onclick = () => {
+          document.getElementById("reportTargetName").textContent = `Resource: ${res.title}`;
+          document.getElementById("reportModal").classList.remove("hidden");
+        };
+
+        // Star Picker
+        document.querySelectorAll(".star-btn").forEach(btn => {
+          btn.onclick = () => {
+            selectedStars = Number(btn.dataset.star);
+            document.querySelectorAll(".star-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.star) <= selectedStars));
+          };
+        });
+
+        // Submit Comment + Rating
+        document.getElementById("submitCommentBtn").onclick = async () => {
+          const name = document.getElementById("commentName").value.trim() || "Player";
+          const text = document.getElementById("commentText").value.trim();
+          if (!text) return showToast("Please write a comment first.");
+          try {
+            await addDoc(collection(db, "resources", res.id, "comments"), {
+              name, text, rating: selectedStars, createdAt: serverTimestamp()
+            });
+            await updateDoc(doc(db, "resources", res.id), {
+              ratingSum: increment(selectedStars),
+              ratingCount: increment(1)
+            });
+            res.ratingSum = (res.ratingSum || 0) + selectedStars;
+            res.ratingCount = (res.ratingCount || 0) + 1;
+            document.getElementById("detailAvgRating").textContent = `${(res.ratingSum / res.ratingCount).toFixed(1)} (${res.ratingCount})`;
+            document.getElementById("commentText").value = "";
+            showToast("Comment posted!");
+            loadComments(res.id);
+          } catch (e) {
+            showToast("Could not post comment.");
+            console.error(e);
+          }
+        };
+
+        loadComments(res.id);
+      });
+    }
+
+    async function loadComments(resourceId) {
+      const box = document.getElementById("commentsList");
+      try {
+        const q = query(collection(db, "resources", resourceId, "comments"), orderBy("createdAt", "desc"));
+        const snap = await getDocs(q);
+        if (snap.empty) {
+          box.innerHTML = "<small style='color:var(--text-muted)'>No comments yet. Be the first!</small>";
+          return;
+        }
+        box.innerHTML = snap.docs.map(d => {
+          const c = d.data();
+          const stars = "★".repeat(c.rating || 5) + "☆".repeat(5 - (c.rating || 5));
+          return `
+            <div class="comment-item">
+              <div class="comment-head">
+                <strong>${esc(c.name || "Player")}</strong>
+                <span class="comment-stars">${stars}</span>
+              </div>
+              <div class="comment-text">${esc(c.text || "")}</div>
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        box.innerHTML = "<small style='color:var(--text-muted)'>Unable to load comments.</small>";
+      }
+    }
+
+    function goHome() {
+      currentViewMode = "home";
+      setActiveNav("navHomeBtn");
+      history.pushState({}, "", window.location.pathname);
+      showSection("listView");
+      renderList();
+    }
+
+    // Event bindings
+    document.getElementById("goHomeBrand").onclick = goHome;
+    document.getElementById("navHomeBtn").onclick = goHome;
+    document.getElementById("aboutHomeLink").onclick = goHome;
+    document.getElementById("aboutBackBtn").onclick = goHome;
+
+    document.getElementById("navFavBtn").onclick = () => {
+      currentViewMode = "favorites";
+      setActiveNav("navFavBtn");
+      history.pushState({}, "", window.location.pathname);
+      showSection("listView");
+      renderList();
     };
 
-    window.openDetail = function(id) {
-      const r = allResources.find(item => item.id === id);
-      if (!r) return;
-      document.getElementById('detTitle').textContent = r.title || 'Resource';
-      const dlBtn = document.getElementById('detDownload');
-      dlBtn.href = r.download || '#';
-
-      document.getElementById('detailBody').innerHTML = `
-        <img src="${r.thumb || fallbackImg}" class="detail-cover" onerror="this.src='${fallbackImg}'">
-        <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
-          <span class="badge badge-${r.category || 'Addon'}">${r.category || 'Addon'}</span>
-          <span class="badge" style="background:rgba(255,255,255,0.08);">${r.format || '.mcaddon'} · ${r.size || ''}</span>
-          <span class="badge" style="background:rgba(255,255,255,0.08);">MC ${r.mcVer || '1.21+'}</span>
-          ${r.exp ? '<span class="badge" style="background:rgba(244,63,94,0.2); color:#fb7185;">Experimental Required</span>' : ''}
-        </div>
-        <p style="font-size:13px; line-height:1.6; color:#e2e8f0; margin-bottom:14px;">${r.fullDesc || r.shortDesc || ''}</p>
-        ${(r.features && r.features.length) ? `
-          <h4 style="color:#fff; font-size:14px;">Features</h4>
-          <ul class="detail-list">${r.features.map(f => `<li><span style="color:var(--accent-green);">✓</span> ${f}</li>`).join('')}</ul>
-        ` : ''}
-        ${(r.steps && r.steps.length) ? `
-          <h4 style="color:#fff; font-size:14px;">Installation Steps</h4>
-          <ul class="detail-list">${r.steps.map((s, idx) => `<li><strong style="color:var(--accent);">${idx + 1}.</strong> ${s}</li>`).join('')}</ul>
-        ` : ''}
-      `;
-      document.getElementById('detailModal').classList.add('open');
+    document.getElementById("navAboutBtn").onclick = () => {
+      currentViewMode = "about";
+      setActiveNav("navAboutBtn");
+      showSection("aboutView");
     };
 
-    window.closeModal = function() {
-      document.getElementById('detailModal').classList.remove('open');
+    document.getElementById("searchInput").oninput = renderList;
+    document.querySelectorAll(".cat-btn").forEach(btn => {
+      btn.onclick = () => {
+        currentCategory = btn.dataset.cat;
+        document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderList();
+      };
+    });
+
+    document.getElementById("notifBtn").onclick = (e) => {
+      e.stopPropagation();
+      document.getElementById("notifPanel").classList.toggle("open");
     };
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".notif-wrap")) document.getElementById("notifPanel").classList.remove("open");
+    });
+
+    document.getElementById("lightbox").onclick = () => document.getElementById("lightbox").classList.add("hidden");
+    document.getElementById("reportCancelBtn").onclick = () => document.getElementById("reportModal").classList.add("hidden");
+    document.getElementById("reportSubmitBtn").onclick = async () => {
+      if (!activeResource) return;
+      try {
+        await addDoc(collection(db, "reports"), {
+          resourceId: activeResource.id,
+          resourceTitle: activeResource.title || "Untitled",
+          reason: document.getElementById("reportReason").value,
+          note: document.getElementById("reportNote").value.trim(),
+          createdAt: serverTimestamp()
+        });
+        document.getElementById("reportNote").value = "";
+        document.getElementById("reportModal").classList.add("hidden");
+        showToast("Report sent to admin!");
+      } catch (e) {
+        showToast("Could not send report.");
+      }
+    };
+
+    window.onpopstate = () => {
+      const id = new URLSearchParams(window.location.search).get("id");
+      if (id) openDetail(id, false);
+      else goHome();
+    };
+
+    loadResources();
   </script>
 </body>
 </html>
