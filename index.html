@@ -613,7 +613,7 @@
       </div>
       <div class="nav-right">
         <div class="notif-wrap">
-          <button class="icon-btn dark" id="notifBtn" aria-label="Notifications" title="Updates">
+          <button type="button" class="icon-btn dark" id="notifBtn" aria-label="Notifications" title="Updates">
             <img class="mc-icon" width="22" height="22" src="https://raw.githubusercontent.com/minecraftlyn/Mcphoto/d32ab401f09136400dfb389ec4b80321b75d11cc/Project%2027%20%5B0E7E0DD%5D.png" alt="Updates" />
           </button>
           <div class="notif-panel" id="notifPanel">
@@ -622,23 +622,23 @@
           </div>
         </div>
 
-        <button class="icon-btn" id="hamburgerBtn" aria-label="Menu" title="Menu">☰</button>
+        <button type="button" class="icon-btn" id="hamburgerBtn" aria-label="Menu" title="Menu">☰</button>
 
         <div class="menu-dropdown" id="hamburgerMenu">
-          <button class="menu-item active" id="menuHomeBtn">
+          <button type="button" class="menu-item active" id="menuHomeBtn">
             <span class="menu-item-left">
               <img class="mc-icon" width="20" height="20" src="https://raw.githubusercontent.com/minecraftlyn/Mcphoto/fd53d866da01396774ee55736d7f4b60fc862cf5/Project%2027%20%5BDA8B3C2%5D.png" alt="Home" />
               Home
             </span>
           </button>
-          <button class="menu-item" id="menuFavBtn">
+          <button type="button" class="menu-item" id="menuFavBtn">
             <span class="menu-item-left">
               <img class="mc-icon" width="20" height="20" src="https://raw.githubusercontent.com/minecraftlyn/Mcphoto/1493e84c9d07d42fb30d3e2530d73ce15e44a0cf/Project%2027%20%5BFF39E13%5D.png" alt="Favorites" />
               Favorites
             </span>
             <span class="badge-dot" id="favCount">0</span>
           </button>
-          <button class="menu-item" id="menuAboutBtn">
+          <button type="button" class="menu-item" id="menuAboutBtn">
             <span class="menu-item-left">
               <img class="mc-icon" width="20" height="20" src="https://raw.githubusercontent.com/minecraftlyn/Mcphoto/e82dd9a2e90e128b5a7ce98e8ca9b99db40cd064/Project%2027%20%5BBDA26AA%5D.png" alt="About" />
               About
@@ -665,16 +665,16 @@
       <div class="toolbar">
         <input type="text" class="search-box" id="searchInput" placeholder="Search addons, shaders, maps, uploader..." />
         <div class="cats" id="categoryBar">
-          <button class="cat-btn active" data-cat="all">All</button>
-          <button class="cat-btn" data-cat="addon">Addons</button>
-          <button class="cat-btn" data-cat="shader">Shaders</button>
-          <button class="cat-btn" data-cat="map">Maps</button>
-          <button class="cat-btn" data-cat="texture">Textures</button>
-          <button class="cat-btn" data-cat="mod">Mods</button>
+          <button type="button" class="cat-btn active" data-cat="all">All</button>
+          <button type="button" class="cat-btn" data-cat="addon">Addons</button>
+          <button type="button" class="cat-btn" data-cat="shader">Shaders</button>
+          <button type="button" class="cat-btn" data-cat="map">Maps</button>
+          <button type="button" class="cat-btn" data-cat="texture">Textures</button>
+          <button type="button" class="cat-btn" data-cat="mod">Mods</button>
         </div>
       </div>
 
-      <div id="resourceGrid" class="grid"></div>
+      <div id="resourceGrid" class="grid"><div class="empty">Loading resources...</div></div>
       <div id="emptyState" class="empty hidden">No resources found.</div>
     </section>
 
@@ -706,7 +706,7 @@ Every resource page includes screenshots, version compatibility, uploader credit
           <li>Wait for <em>"Successfully imported"</em> and activate it in your World Settings.</li>
         </ol>
         <div class="action-row">
-          <button class="btn-primary" id="aboutBackBtn">← Back to Resources</button>
+          <button type="button" class="btn-primary" id="aboutBackBtn">← Back to Resources</button>
         </div>
       </div>
     </section>
@@ -730,8 +730,8 @@ Every resource page includes screenshots, version compatibility, uploader credit
       </select>
       <textarea id="reportNote" class="field-textarea" rows="3" placeholder="Details (optional)..."></textarea>
       <div style="display:flex; gap:10px; justify-content:flex-end;">
-        <button class="btn-secondary" id="reportCancelBtn">Cancel</button>
-        <button class="btn-danger" id="reportSubmitBtn">Submit Report</button>
+        <button type="button" class="btn-secondary" id="reportCancelBtn">Cancel</button>
+        <button type="button" class="btn-danger" id="reportSubmitBtn">Submit Report</button>
       </div>
     </div>
   </div>
@@ -751,9 +751,8 @@ Every resource page includes screenshots, version compatibility, uploader credit
       heart: "https://raw.githubusercontent.com/minecraftlyn/Mcphoto/1493e84c9d07d42fb30d3e2530d73ce15e44a0cf/Project%2027%20%5BFF39E13%5D.png",
       diamond: "https://raw.githubusercontent.com/minecraftlyn/Mcphoto/1eff7e3c36c6973758c9ff98cb8be43611327f74/Project%2027%20%5BCA5E670%5D.png",
       totem: "https://raw.githubusercontent.com/minecraftlyn/Mcphoto/eeda10b1487d44258210de697278b48eb6652f02/Project%2027%20%5B04B7FCB%5D.png",
-      star: "https://raw.githubusercontent.com/minecraftlyn/Mcphoto/6bc7ba066f03c77c7cdde345a098f9a814404e1f/IMG_20261226_202408.png
-",
-      downloadBtn: "https://raw.githubusercontent.com/minecraftlyn/Mcphoto/b1f7e8b486ac0fef9d7c14e03569e4005029cb82/Project%2032%20%5B69EEC58%5D.png"
+      star: "https://raw.githubusercontent.com/minecraftlyn/Mcphoto/c2c4a73f0b477a3d7754afe88356997f85d2c0c4/Project%2033%20%5BF770747%5D.png",
+      downloadBtn: "https://raw.githubusercontent.com/minecraftlyn/Mcphoto/6bc7ba066f03c77c7cdde345a098f9a814404e1f/IMG_20261226_202408.png"
     };
 
     const DEFAULT_TITLE = "MinecraftLYN | Resource Hub";
@@ -777,9 +776,12 @@ Every resource page includes screenshots, version compatibility, uploader credit
     let selectedStars = 5;
 
     const FAV_KEY = "mclyn_favorites_v1";
-    const getFavs = () => JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
+    const getFavs = () => {
+      try { return JSON.parse(localStorage.getItem(FAV_KEY) || "[]"); }
+      catch { return []; }
+    };
     const saveFavs = (arr) => {
-      localStorage.setItem(FAV_KEY, JSON.stringify(arr));
+      try { localStorage.setItem(FAV_KEY, JSON.stringify(arr)); } catch {}
       document.getElementById("favCount").textContent = arr.length;
     };
 
@@ -804,7 +806,7 @@ Every resource page includes screenshots, version compatibility, uploader credit
     }
 
     function renderStarsHtml(count, size = 14) {
-      const filled = Math.max(0, Math.min(5, Math.round(count)));
+      const filled = Math.max(0, Math.min(5, Math.round(Number(count) || 0)));
       let html = "";
       for (let i = 1; i <= 5; i++) {
         const style = i <= filled ? "" : "opacity:0.25;filter:grayscale(100%);";
@@ -850,11 +852,17 @@ Every resource page includes screenshots, version compatibility, uploader credit
     }
 
     async function loadResources() {
-      const snap = await getDocs(collection(db, "resources"));
-      allResources = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      allResources.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-      renderNotifications();
       saveFavs(getFavs());
+      try {
+        const snap = await getDocs(collection(db, "resources"));
+        allResources = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        allResources.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+      } catch (e) {
+        console.error("Error loading resources:", e);
+        allResources = [];
+      }
+
+      renderNotifications();
 
       const params = new URLSearchParams(window.location.search);
       const id = params.get("id");
@@ -875,9 +883,9 @@ Every resource page includes screenshots, version compatibility, uploader credit
       list.innerHTML = latest.map(r => {
         const ago = formatTimeAgo(r.createdAt || r.updatedAt);
         return `
-          <div class="notif-item" data-open-id="${r.id}">
+          <div class="notif-item" data-open-id="${esc(r.id)}">
             <strong class="pixel-font" style="font-size:0.78rem;">${esc(r.title || "Untitled")}</strong>
-            <small>By ${esc(r.uploadedBy || "Admin")} • ${(r.category || "addon").toUpperCase()}${ago ? " • " + ago : ""}</small>
+            <small>By ${esc(r.uploadedBy || "Admin")} • ${esc((r.category || "addon").toUpperCase())}${ago ? " • " + esc(ago) : ""}</small>
           </div>
         `;
       }).join("");
@@ -923,12 +931,12 @@ Every resource page includes screenshots, version compatibility, uploader credit
         const uploader = r.uploadedBy || "Admin";
         const ago = formatTimeAgo(r.createdAt || r.updatedAt);
         return `
-          <article class="card" data-id="${r.id}">
+          <article class="card" data-id="${esc(r.id)}">
             <img class="card-thumb" src="${esc(thumb)}" alt="${esc(r.title)}" loading="lazy" />
             <div class="card-body">
               <div class="card-top">
                 <div class="card-title">${esc(r.title || "Untitled")}</div>
-                <button class="fav-icon ${isFav ? "saved" : ""}" data-fav-id="${r.id}" title="Save to Favorites">
+                <button type="button" class="fav-icon ${isFav ? "saved" : ""}" data-fav-id="${esc(r.id)}" title="Save to Favorites">
                   <img class="mc-icon" width="18" height="18" style="opacity:${isFav ? 1 : 0.45}" src="${ICONS.heart}" alt="Fav" />
                 </button>
               </div>
@@ -1002,9 +1010,7 @@ Every resource page includes screenshots, version compatibility, uploader credit
         currentViewMode = "detail";
         setActiveMenu(null);
 
-        // Dynamic Browser Tab Title
         document.title = `${res.title || "Resource"} | MinecraftLYN`;
-
         if (pushUrl) history.pushState({ id }, "", `?id=${encodeURIComponent(id)}`);
 
         const catLabel = (res.category || "addon").toUpperCase();
@@ -1071,16 +1077,16 @@ Every resource page includes screenshots, version compatibility, uploader credit
             ` : ""}
 
             <div class="action-row">
-              <button class="download-img-btn" id="downloadBtn" aria-label="Download Now" title="Download Now">
+              <button type="button" class="download-img-btn" id="downloadBtn" aria-label="Download Now" title="Download Now">
                 <img src="${ICONS.downloadBtn}" alt="Download" />
               </button>
               <div class="secondary-actions">
-                <button class="btn-secondary" id="detailFavBtn">
+                <button type="button" class="btn-secondary" id="detailFavBtn">
                   <img class="mc-icon" width="16" height="16" style="opacity:${isFav ? 1 : 0.45}" src="${ICONS.heart}" alt="" />
                   ${isFav ? "Saved" : "Save"}
                 </button>
-                <button class="btn-secondary" id="shareBtn">Share Link</button>
-                <button class="btn-danger" id="openReportBtn">Report Issue</button>
+                <button type="button" class="btn-secondary" id="shareBtn">Share Link</button>
+                <button type="button" class="btn-danger" id="openReportBtn">Report Issue</button>
               </div>
             </div>
           </div>
@@ -1099,7 +1105,7 @@ Every resource page includes screenshots, version compatibility, uploader credit
             </div>
             <input type="text" id="commentName" class="field-input" placeholder="Your name (e.g. Steve)" maxlength="40" />
             <textarea id="commentText" class="field-textarea" rows="3" placeholder="Write your review or comment..."></textarea>
-            <button class="btn-primary" id="submitCommentBtn">Post Comment</button>
+            <button type="button" class="btn-primary" id="submitCommentBtn">Post Comment</button>
 
             <h3 class="detail-section-title">Comments</h3>
             <div id="commentsList"><small style="color:var(--text-muted)">Loading comments...</small></div>
