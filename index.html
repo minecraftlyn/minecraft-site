@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MinecraftLYN | Resource Sharing</title>
+  <title>MinecraftLYN | Resource Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-dark: #111111;
@@ -19,9 +22,12 @@
       --text-muted: #b3b3b3;
       --danger: #ef4444;
       --gold: #facc15;
+      --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-pixel: "Silkscreen", "Press Start 2P", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-title: "Press Start 2P", "Silkscreen", monospace;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-body); }
 
     body {
       background-color: var(--bg-dark);
@@ -29,6 +35,9 @@
       min-height: 100vh;
       line-height: 1.5;
     }
+
+    .pixel-font { font-family: var(--font-pixel); letter-spacing: 0.2px; }
+    .title-font { font-family: var(--font-title); letter-spacing: 0.4px; }
 
     .mc-icon {
       display: inline-block;
@@ -96,7 +105,7 @@
       display: none;
       position: absolute;
       right: 0; top: 48px;
-      width: 220px;
+      width: 230px;
       background: var(--bg-panel);
       border: 2px solid var(--green-bright);
       border-radius: 4px;
@@ -111,7 +120,8 @@
       color: var(--text-white);
       padding: 10px 12px;
       border-radius: 4px;
-      font-size: 0.9rem;
+      font-family: var(--font-pixel);
+      font-size: 0.82rem;
       font-weight: 700;
       text-align: left;
       cursor: pointer;
@@ -128,8 +138,9 @@
     .badge-dot {
       background: var(--green);
       color: #ffffff;
-      font-size: 0.72rem;
-      font-weight: 800;
+      font-family: var(--font-pixel);
+      font-size: 0.7rem;
+      font-weight: 700;
       padding: 2px 7px;
       border-radius: 3px;
     }
@@ -140,7 +151,7 @@
       display: none;
       position: absolute;
       right: 0; top: 48px;
-      width: 290px;
+      width: 295px;
       background: var(--bg-panel);
       border: 2px solid var(--border);
       border-radius: 4px;
@@ -149,7 +160,13 @@
       z-index: 240;
     }
     .notif-panel.open { display: block; }
-    .notif-panel h4 { font-size: 0.88rem; margin-bottom: 8px; color: #86efac; text-transform: uppercase; letter-spacing: 0.5px; }
+    .notif-panel h4 {
+      font-family: var(--font-pixel);
+      font-size: 0.8rem;
+      margin-bottom: 8px;
+      color: #86efac;
+      text-transform: uppercase;
+    }
     .notif-item {
       padding: 8px;
       border-radius: 4px;
@@ -159,7 +176,7 @@
     }
     .notif-item:last-child { border-bottom: none; }
     .notif-item:hover { background: #262626; }
-    .notif-item small { color: var(--text-muted); display: block; }
+    .notif-item small { color: var(--text-muted); display: block; font-size: 0.74rem; margin-top: 2px; }
 
     /* Compact Hero Banner */
     .hero {
@@ -167,7 +184,7 @@
       margin-top: 16px;
       border: 2px solid var(--green-bright);
       border-radius: 4px;
-      padding: 20px 18px;
+      padding: 22px 18px;
       overflow: hidden;
       background-color: #141414;
       background-image: url("https://raw.githubusercontent.com/minecraftlyn/Mcphoto/main/pixel-minecraft-style-land-background-concept-game-ground-pixelated-horizontal-blue-sky-sun-cloud-vector-illustration-212305683.jpg");
@@ -192,8 +209,20 @@
       text-align: left;
       flex-wrap: wrap;
     }
-    .hero h1 { font-size: 1.4rem; font-weight: 900; color: #ffffff; text-transform: uppercase; letter-spacing: 0.6px; }
-    .hero p { color: #d4d4d4; font-size: 0.85rem; }
+    .hero h1 {
+      font-family: var(--font-title);
+      font-size: clamp(0.95rem, 3.2vw, 1.35rem);
+      line-height: 1.4;
+      color: #ffffff;
+      text-transform: uppercase;
+      text-shadow: 2px 2px 0 #000000;
+    }
+    .hero p {
+      font-family: var(--font-pixel);
+      color: #d4d4d4;
+      font-size: 0.78rem;
+      margin-top: 4px;
+    }
 
     /* Search & Filter Toolbar */
     .toolbar { display: flex; flex-direction: column; gap: 10px; margin: 16px 0 18px; }
@@ -202,21 +231,24 @@
       background: var(--bg-input);
       border: 2px solid var(--border);
       color: var(--text-white);
-      padding: 11px 14px;
+      padding: 12px 14px;
       border-radius: 4px;
-      font-size: 0.92rem;
+      font-family: var(--font-pixel);
+      font-size: 0.8rem;
       outline: none;
     }
+    .search-box::placeholder { font-family: var(--font-pixel); color: #7a7a7a; font-size: 0.76rem; }
     .search-box:focus { border-color: var(--green-bright); }
     .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
     .cat-btn {
       background: var(--bg-panel);
       border: 2px solid var(--border);
       color: var(--text-muted);
-      padding: 7px 14px;
+      padding: 8px 14px;
       border-radius: 4px;
-      font-size: 0.82rem;
-      font-weight: 800;
+      font-family: var(--font-pixel);
+      font-size: 0.76rem;
+      font-weight: 700;
       text-transform: uppercase;
       cursor: pointer;
       white-space: nowrap;
@@ -255,7 +287,13 @@
     }
     .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .card-title { font-size: 1rem; font-weight: 800; color: #ffffff; }
+    .card-title {
+      font-family: var(--font-pixel);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.35;
+    }
     .card-short-desc {
       font-size: 0.82rem;
       color: var(--text-muted);
@@ -264,13 +302,26 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .uploader-line {
-      font-size: 0.76rem;
+      font-family: var(--font-pixel);
+      font-size: 0.72rem;
       color: #86efac;
       display: inline-flex;
       align-items: center;
       gap: 5px;
       font-weight: 700;
+    }
+    .time-ago {
+      font-family: var(--font-pixel);
+      font-size: 0.66rem;
+      color: #a3a3a3;
     }
     .fav-icon {
       background: #141414;
@@ -284,8 +335,9 @@
     .fav-icon.saved { border-color: var(--danger); background: #2a1212; }
     .tags { display: flex; flex-wrap: wrap; gap: 6px; }
     .tag {
-      font-size: 0.7rem;
-      font-weight: 800;
+      font-family: var(--font-pixel);
+      font-size: 0.66rem;
+      font-weight: 700;
       padding: 3px 8px;
       border-radius: 3px;
       background: #141414;
@@ -302,7 +354,8 @@
       border-top: 1px solid #333333;
       display: flex;
       justify-content: space-between;
-      font-size: 0.8rem;
+      font-family: var(--font-pixel);
+      font-size: 0.74rem;
       font-weight: 700;
       color: var(--text-muted);
     }
@@ -317,7 +370,8 @@
       border: 2px solid var(--border);
       padding: 10px 14px;
       border-radius: 4px;
-      font-size: 0.84rem;
+      font-family: var(--font-pixel);
+      font-size: 0.74rem;
       color: var(--text-muted);
       margin: 16px 0;
     }
@@ -337,12 +391,24 @@
       border-radius: 4px; border: 2px solid var(--border);
       margin-bottom: 14px; background: #0e0e0e;
     }
-    .detail-title { font-size: 1.5rem; font-weight: 900; margin-bottom: 8px; color: #ffffff; }
+    .detail-title {
+      font-family: var(--font-pixel);
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #ffffff;
+      line-height: 1.35;
+    }
     .detail-desc { color: #e5e5e5; margin: 14px 0; white-space: pre-wrap; font-size: 0.94rem; }
     .detail-section-title {
-      font-size: 1rem; font-weight: 800; color: #86efac;
+      font-family: var(--font-pixel);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #86efac;
       margin: 18px 0 10px;
-      display: flex; align-items: center; gap: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
       text-transform: uppercase;
     }
     .feature-list, .step-list { padding-left: 20px; color: #e5e5e5; font-size: 0.92rem; }
@@ -361,19 +427,49 @@
     }
     .gallery img:hover { border-color: var(--green-bright); transform: scale(1.02); }
 
+    /* Action Buttons Row */
     .action-row {
-      display: flex; flex-wrap: wrap; gap: 10px;
-      margin-top: 20px; padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 20px;
+      padding-top: 16px;
       border-top: 2px solid var(--border);
     }
+    .download-img-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      display: inline-block;
+      width: 100%;
+      max-width: 340px;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .download-img-btn img {
+      width: 100%;
+      height: auto;
+      display: block;
+      image-rendering: pixelated;
+    }
+    .download-img-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .download-img-btn:active { transform: translateY(1px); }
+
+    .secondary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
     .btn-primary {
       background: var(--green);
       color: #ffffff;
       border: 2px solid var(--green-bright);
       padding: 11px 20px;
       border-radius: 4px;
-      font-weight: 800;
-      font-size: 0.9rem;
+      font-family: var(--font-pixel);
+      font-weight: 700;
+      font-size: 0.82rem;
       text-transform: uppercase;
       cursor: pointer;
       display: inline-flex;
@@ -383,37 +479,51 @@
     }
     .btn-primary:hover { background: var(--green-bright); }
     .btn-secondary {
-      background: #262626;
+      background: #242424;
       color: #ffffff;
       border: 2px solid #404040;
-      padding: 10px 14px;
+      padding: 9px 14px;
       border-radius: 4px;
+      font-family: var(--font-pixel);
       font-weight: 700;
-      font-size: 0.86rem;
+      font-size: 0.74rem;
+      text-transform: uppercase;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 7px;
     }
-    .btn-secondary:hover { border-color: var(--green-bright); }
+    .btn-secondary:hover { border-color: var(--green-bright); color: #86efac; }
     .btn-danger {
       background: #2a1212;
       color: #fca5a5;
       border: 2px solid #7f1d1d;
-      padding: 10px 14px;
+      padding: 9px 14px;
       border-radius: 4px;
+      font-family: var(--font-pixel);
       font-weight: 700;
-      font-size: 0.86rem;
+      font-size: 0.74rem;
+      text-transform: uppercase;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 7px;
     }
+    .btn-danger:hover { border-color: var(--danger); }
 
     /* Rating & Comments */
-    .star-picker { display: flex; gap: 6px; margin-bottom: 10px; }
-    .star-btn { font-size: 1.55rem; background: none; border: none; color: #404040; cursor: pointer; }
-    .star-btn.active { color: var(--gold); }
+    .star-picker { display: flex; gap: 6px; margin-bottom: 12px; }
+    .star-btn {
+      background: none;
+      border: none;
+      padding: 2px;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .star-btn:hover { transform: scale(1.12); }
+    .star-btn img { width: 28px; height: 28px; display: block; image-rendering: pixelated; }
+    .star-btn:not(.active) img { opacity: 0.25; filter: grayscale(100%); }
+
     .field-input, .field-textarea {
       width: 100%;
       background: var(--bg-input);
@@ -433,9 +543,17 @@
       padding: 12px;
       margin-top: 10px;
     }
-    .comment-head { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 4px; }
-    .comment-head strong { color: #86efac; }
-    .comment-stars { color: var(--gold); }
+    .comment-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      margin-bottom: 6px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .comment-head strong { color: #86efac; font-family: var(--font-pixel); font-size: 0.78rem; }
+    .comment-stars { display: inline-flex; align-items: center; gap: 2px; }
     .comment-text { font-size: 0.9rem; color: #e5e5e5; white-space: pre-wrap; }
 
     /* Modals */
@@ -462,6 +580,8 @@
       background: var(--bg-panel);
       border: 2px dashed var(--border);
       border-radius: 4px;
+      font-family: var(--font-pixel);
+      font-size: 0.82rem;
     }
     .toast {
       position: fixed; bottom: 20px; left: 50%;
@@ -471,7 +591,9 @@
       border: 2px solid #86efac;
       padding: 10px 18px;
       border-radius: 4px;
-      font-size: 0.86rem; font-weight: 800;
+      font-family: var(--font-pixel);
+      font-size: 0.76rem;
+      font-weight: 700;
       z-index: 2000;
     }
   </style>
@@ -579,7 +701,7 @@ Every resource page includes screenshots, version compatibility, uploader credit
         </p>
         <h3 class="detail-section-title">How to Install .mcaddon / .mcpack / .mcworld</h3>
         <ol class="step-list">
-          <li>Click <strong>Download Now</strong> on any resource page.</li>
+          <li>Click <strong>Download</strong> on any resource page.</li>
           <li>Open the downloaded file with Minecraft.</li>
           <li>Wait for <em>"Successfully imported"</em> and activate it in your World Settings.</li>
         </ol>
@@ -598,7 +720,7 @@ Every resource page includes screenshots, version compatibility, uploader credit
   <!-- REPORT MODAL -->
   <div id="reportModal" class="modal-backdrop hidden">
     <div class="modal-box">
-      <h3 style="margin-bottom:8px; color:#fca5a5;">Report an Issue</h3>
+      <h3 class="pixel-font" style="margin-bottom:8px; color:#fca5a5; font-size:0.95rem;">Report an Issue</h3>
       <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:12px;" id="reportTargetName"></p>
       <select id="reportReason" class="field-input">
         <option value="Broken Download Link">Broken Download Link</option>
@@ -628,8 +750,12 @@ Every resource page includes screenshots, version compatibility, uploader credit
       craft: "https://raw.githubusercontent.com/minecraftlyn/Mcphoto/fd53d866da01396774ee55736d7f4b60fc862cf5/Project%2027%20%5BDA8B3C2%5D.png",
       heart: "https://raw.githubusercontent.com/minecraftlyn/Mcphoto/1493e84c9d07d42fb30d3e2530d73ce15e44a0cf/Project%2027%20%5BFF39E13%5D.png",
       diamond: "https://raw.githubusercontent.com/minecraftlyn/Mcphoto/1eff7e3c36c6973758c9ff98cb8be43611327f74/Project%2027%20%5BCA5E670%5D.png",
-      totem: "https://raw.githubusercontent.com/minecraftlyn/Mcphoto/eeda10b1487d44258210de697278b48eb6652f02/Project%2027%20%5B04B7FCB%5D.png"
+      totem: "https://raw.githubusercontent.com/minecraftlyn/Mcphoto/eeda10b1487d44258210de697278b48eb6652f02/Project%2027%20%5B04B7FCB%5D.png",
+      star: "https://raw.githubusercontent.com/minecraftlyn/Mcphoto/c2c4a73f0b477a3d7754afe88356997f85d2c0c4/Project%2033%20%5BF770747%5D.png",
+      downloadBtn: "https://raw.githubusercontent.com/minecraftlyn/Mcphoto/b1f7e8b486ac0fef9d7c14e03569e4005029cb82/Project%2032%20%5B69EEC58%5D.png"
     };
+
+    const DEFAULT_TITLE = "MinecraftLYN | Resource Hub";
 
     const firebaseConfig = {
       apiKey: "AIzaSyA2PCcZVyswD1iciMH75zT7WueNGCiiyEc",
@@ -655,6 +781,36 @@ Every resource page includes screenshots, version compatibility, uploader credit
       localStorage.setItem(FAV_KEY, JSON.stringify(arr));
       document.getElementById("favCount").textContent = arr.length;
     };
+
+    function formatTimeAgo(timestamp) {
+      if (!timestamp) return "";
+      const seconds = timestamp.seconds
+        ? Math.floor(Date.now() / 1000 - timestamp.seconds)
+        : Math.floor((Date.now() - new Date(timestamp).getTime()) / 1000);
+      if (isNaN(seconds) || seconds < 0) return "Just now";
+      if (seconds < 60) return "Just now";
+      const minutes = Math.floor(seconds / 60);
+      if (minutes < 60) return `${minutes} min${minutes > 1 ? "s" : ""} ago`;
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return `${hours} hour${hours > 1 ? "s" : ""} ago`;
+      const days = Math.floor(hours / 24);
+      if (days === 1) return "Yesterday";
+      if (days < 30) return `${days} days ago`;
+      const months = Math.floor(days / 30);
+      if (months < 12) return `${months} month${months > 1 ? "s" : ""} ago`;
+      const years = Math.floor(months / 12);
+      return `${years} year${years > 1 ? "s" : ""} ago`;
+    }
+
+    function renderStarsHtml(count, size = 14) {
+      const filled = Math.max(0, Math.min(5, Math.round(count)));
+      let html = "";
+      for (let i = 1; i <= 5; i++) {
+        const style = i <= filled ? "" : "opacity:0.25;filter:grayscale(100%);";
+        html += `<img class="mc-icon" width="${size}" height="${size}" style="${style}" src="${ICONS.star}" alt="★" />`;
+      }
+      return html;
+    }
 
     function showToast(msg) {
       const t = document.createElement("div");
@@ -715,12 +871,15 @@ Every resource page includes screenshots, version compatibility, uploader credit
         list.innerHTML = "<small style='color:var(--text-muted)'>No updates yet.</small>";
         return;
       }
-      list.innerHTML = latest.map(r => `
-        <div class="notif-item" data-open-id="${r.id}">
-          <strong>${esc(r.title || "Untitled")}</strong>
-          <small>By ${esc(r.uploadedBy || "Admin")} • ${(r.category || "addon").toUpperCase()}</small>
-        </div>
-      `).join("");
+      list.innerHTML = latest.map(r => {
+        const ago = formatTimeAgo(r.createdAt || r.updatedAt);
+        return `
+          <div class="notif-item" data-open-id="${r.id}">
+            <strong class="pixel-font" style="font-size:0.78rem;">${esc(r.title || "Untitled")}</strong>
+            <small>By ${esc(r.uploadedBy || "Admin")} • ${(r.category || "addon").toUpperCase()}${ago ? " • " + ago : ""}</small>
+          </div>
+        `;
+      }).join("");
       list.querySelectorAll(".notif-item").forEach(el => {
         el.onclick = () => { closeDropdowns(); openDetail(el.dataset.openId, true); };
       });
@@ -761,6 +920,7 @@ Every resource page includes screenshots, version compatibility, uploader credit
         const thumb = r.thumbnailUrl || "https://via.placeholder.com/640x360/1a1a1a/52a535?text=MinecraftLYN";
         const shortDesc = (r.description || "").trim() || "Tap to view details, screenshots & download.";
         const uploader = r.uploadedBy || "Admin";
+        const ago = formatTimeAgo(r.createdAt || r.updatedAt);
         return `
           <article class="card" data-id="${r.id}">
             <img class="card-thumb" src="${esc(thumb)}" alt="${esc(r.title)}" loading="lazy" />
@@ -772,9 +932,12 @@ Every resource page includes screenshots, version compatibility, uploader credit
                 </button>
               </div>
               <p class="card-short-desc">${esc(shortDesc)}</p>
-              <div class="uploader-line">
-                <img class="mc-icon" width="15" height="15" src="${ICONS.totem}" alt="Admin" />
-                ${esc(uploader)}
+              <div class="card-meta-row">
+                <div class="uploader-line">
+                  <img class="mc-icon" width="15" height="15" src="${ICONS.totem}" alt="Admin" />
+                  ${esc(uploader)}
+                </div>
+                ${ago ? `<span class="time-ago">${esc(ago)}</span>` : ""}
               </div>
               <div class="tags">
                 <span class="tag">
@@ -785,7 +948,10 @@ Every resource page includes screenshots, version compatibility, uploader credit
               </div>
               <div class="card-stats">
                 <span class="stat-item">↓ ${dl}</span>
-                <span class="stat-item" style="color:#facc15;">★ ${avg}</span>
+                <span class="stat-item" style="color:#facc15;">
+                  <img class="mc-icon" width="14" height="14" src="${ICONS.star}" alt="★" />
+                  ${avg}
+                </span>
               </div>
             </div>
           </article>
@@ -834,10 +1000,16 @@ Every resource page includes screenshots, version compatibility, uploader credit
         activeResource = res;
         currentViewMode = "detail";
         setActiveMenu(null);
+
+        // Dynamic Browser Tab Title
+        document.title = `${res.title || "Resource"} | MinecraftLYN`;
+
         if (pushUrl) history.pushState({ id }, "", `?id=${encodeURIComponent(id)}`);
 
         const catLabel = (res.category || "addon").toUpperCase();
         const uploader = res.uploadedBy || "Admin";
+        const ago = formatTimeAgo(res.createdAt || res.updatedAt);
+
         document.getElementById("breadcrumbBar").innerHTML = `
           <a id="bcHome">Home</a> <span>»</span>
           <a id="bcCat">${esc(catLabel)}</a> <span>»</span>
@@ -862,12 +1034,16 @@ Every resource page includes screenshots, version compatibility, uploader credit
             ${res.thumbnailUrl ? `<img class="detail-hero-img" src="${esc(res.thumbnailUrl)}" alt="${esc(res.title)}" />` : ""}
             <h1 class="detail-title">${esc(res.title || "Untitled")}</h1>
             <div class="tags" style="margin-bottom:10px;">
-              <span class="tag"><img class="mc-icon" width="14" height="14" src="${ICONS.totem}" alt="" /> Uploaded by: ${esc(uploader)}</span>
+              <span class="tag"><img class="mc-icon" width="14" height="14" src="${ICONS.totem}" alt="" /> By: ${esc(uploader)}</span>
+              ${ago ? `<span class="tag" style="color:#d4d4d4;border-color:#3a3a3a;">${esc(ago)}</span>` : ""}
               <span class="tag"><img class="mc-icon" width="14" height="14" src="${ICONS.craft}" alt="" /> ${esc(catLabel)}</span>
               ${res.fileFormat ? `<span class="tag">${esc(res.fileFormat)} ${res.fileSize ? "· " + esc(res.fileSize) : ""}</span>` : ""}
               ${res.mcVersion ? `<span class="tag"><img class="mc-icon" width="14" height="14" src="${ICONS.diamond}" alt="" /> ${esc(res.mcVersion)}</span>` : ""}
               <span class="tag"><span id="detailDlCount">${dl}</span> Downloads</span>
-              <span class="tag" style="color:#facc15;">★ <span id="detailAvgRating">${avg}</span></span>
+              <span class="tag" style="color:#facc15;">
+                <img class="mc-icon" width="14" height="14" src="${ICONS.star}" alt="★" />
+                <span id="detailAvgRating">${avg}</span>
+              </span>
             </div>
 
             <div class="detail-desc">${esc(res.description || "")}</div>
@@ -894,13 +1070,17 @@ Every resource page includes screenshots, version compatibility, uploader credit
             ` : ""}
 
             <div class="action-row">
-              <button class="btn-primary" id="downloadBtn">Download Now »</button>
-              <button class="btn-secondary" id="detailFavBtn">
-                <img class="mc-icon" width="16" height="16" style="opacity:${isFav ? 1 : 0.45}" src="${ICONS.heart}" alt="" />
-                ${isFav ? "Saved" : "Save"}
+              <button class="download-img-btn" id="downloadBtn" aria-label="Download Now" title="Download Now">
+                <img src="${ICONS.downloadBtn}" alt="Download" />
               </button>
-              <button class="btn-secondary" id="shareBtn">Share Link</button>
-              <button class="btn-danger" id="openReportBtn">Report Issue</button>
+              <div class="secondary-actions">
+                <button class="btn-secondary" id="detailFavBtn">
+                  <img class="mc-icon" width="16" height="16" style="opacity:${isFav ? 1 : 0.45}" src="${ICONS.heart}" alt="" />
+                  ${isFav ? "Saved" : "Save"}
+                </button>
+                <button class="btn-secondary" id="shareBtn">Share Link</button>
+                <button class="btn-danger" id="openReportBtn">Report Issue</button>
+              </div>
             </div>
           </div>
 
@@ -910,7 +1090,11 @@ Every resource page includes screenshots, version compatibility, uploader credit
               Rate & Community Comments
             </h3>
             <div class="star-picker" id="starPicker">
-              ${[1,2,3,4,5].map(n => `<button class="star-btn ${n <= selectedStars ? "active" : ""}" data-star="${n}">★</button>`).join("")}
+              ${[1,2,3,4,5].map(n => `
+                <button type="button" class="star-btn ${n <= selectedStars ? "active" : ""}" data-star="${n}" aria-label="Rate ${n} stars">
+                  <img src="${ICONS.star}" alt="${n} star" />
+                </button>
+              `).join("")}
             </div>
             <input type="text" id="commentName" class="field-input" placeholder="Your name (e.g. Steve)" maxlength="40" />
             <textarea id="commentText" class="field-textarea" rows="3" placeholder="Write your review or comment..."></textarea>
@@ -1001,12 +1185,12 @@ Every resource page includes screenshots, version compatibility, uploader credit
         }
         box.innerHTML = snap.docs.map(d => {
           const c = d.data();
-          const stars = "★".repeat(c.rating || 5) + "☆".repeat(5 - (c.rating || 5));
+          const ago = formatTimeAgo(c.createdAt);
           return `
             <div class="comment-item">
               <div class="comment-head">
-                <strong>${esc(c.name || "Player")}</strong>
-                <span class="comment-stars">${stars}</span>
+                <strong>${esc(c.name || "Player")} ${ago ? `<span style="color:#8a8a8a;font-size:0.65rem;font-weight:400;">• ${esc(ago)}</span>` : ""}</strong>
+                <span class="comment-stars">${renderStarsHtml(c.rating || 5, 14)}</span>
               </div>
               <div class="comment-text">${esc(c.text || "")}</div>
             </div>
@@ -1019,6 +1203,7 @@ Every resource page includes screenshots, version compatibility, uploader credit
 
     function goHome() {
       currentViewMode = "home";
+      document.title = DEFAULT_TITLE;
       setActiveMenu("menuHomeBtn");
       closeDropdowns();
       history.pushState({}, "", window.location.pathname);
@@ -1033,6 +1218,7 @@ Every resource page includes screenshots, version compatibility, uploader credit
 
     document.getElementById("menuFavBtn").onclick = () => {
       currentViewMode = "favorites";
+      document.title = "Favorites | MinecraftLYN";
       setActiveMenu("menuFavBtn");
       closeDropdowns();
       history.pushState({}, "", window.location.pathname);
@@ -1042,6 +1228,7 @@ Every resource page includes screenshots, version compatibility, uploader credit
 
     document.getElementById("menuAboutBtn").onclick = () => {
       currentViewMode = "about";
+      document.title = "About | MinecraftLYN";
       setActiveMenu("menuAboutBtn");
       closeDropdowns();
       showSection("aboutView");
