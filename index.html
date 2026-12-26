@@ -33,7 +33,9 @@
       background-color: var(--bg-dark);
       color: var(--text-white);
       min-height: 100vh;
-      line-height: 1.5;
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
     }
 
     .pixel-font { font-family: var(--font-pixel); letter-spacing: 0.2px; }
@@ -56,7 +58,7 @@
       opacity: 0;
     }
 
-    .container { max-width: 1120px; margin: 0 auto; padding: 0 16px 48px; }
+    .container { max-width: 1120px; width: 100%; margin: 0 auto; padding: 0 16px 48px; flex: 1; }
 
     /* Minecraft.net Style Header */
     header {
@@ -105,7 +107,7 @@
       display: none;
       position: absolute;
       right: 0; top: 48px;
-      width: 230px;
+      width: 235px;
       background: var(--bg-panel);
       border: 2px solid var(--green-bright);
       border-radius: 4px;
@@ -378,7 +380,7 @@
     .breadcrumb a { color: #86efac; text-decoration: none; cursor: pointer; font-weight: 700; }
     .breadcrumb a:hover { text-decoration: underline; }
 
-    /* Detail View */
+    /* Detail / Info / Server Card */
     .detail-card {
       background: var(--bg-panel);
       border: 2px solid var(--border);
@@ -393,16 +395,16 @@
     }
     .detail-title {
       font-family: var(--font-pixel);
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 700;
       margin-bottom: 10px;
       color: #ffffff;
-      line-height: 1.35;
+      line-height: 1.4;
     }
-    .detail-desc { color: #e5e5e5; margin: 14px 0; white-space: pre-wrap; font-size: 0.94rem; }
+    .detail-desc { color: #e5e5e5; margin: 14px 0; white-space: pre-line; font-size: 0.94rem; }
     .detail-section-title {
       font-family: var(--font-pixel);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 700;
       color: #86efac;
       margin: 18px 0 10px;
@@ -411,6 +413,36 @@
       gap: 8px;
       text-transform: uppercase;
     }
+    .info-box {
+      background: #141414;
+      border-left: 3px solid var(--green-bright);
+      border-radius: 4px;
+      padding: 12px 14px;
+      margin: 12px 0;
+      color: #e5e5e5;
+      font-size: 0.9rem;
+    }
+    .server-box {
+      text-align: center;
+      padding: 36px 18px;
+      background: #141414;
+      border: 2px dashed #3a3a3a;
+      border-radius: 4px;
+      margin: 14px 0;
+    }
+    .server-wait-title {
+      font-family: var(--font-title);
+      font-size: clamp(0.95rem, 3vw, 1.25rem);
+      color: #86efac;
+      margin-top: 12px;
+    }
+    .server-wait-sub {
+      font-family: var(--font-pixel);
+      font-size: 0.85rem;
+      color: #e5e5e5;
+      margin-top: 8px;
+    }
+
     .feature-list, .step-list { padding-left: 20px; color: #e5e5e5; font-size: 0.92rem; }
     .feature-list li, .step-list li { margin-bottom: 6px; }
 
@@ -556,6 +588,33 @@
     .comment-stars { display: inline-flex; align-items: center; gap: 2px; }
     .comment-text { font-size: 0.9rem; color: #e5e5e5; white-space: pre-wrap; }
 
+    /* Footer */
+    footer {
+      background: #0b0b0b;
+      border-top: 2px solid #262626;
+      padding: 20px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+    footer .footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    footer .footer-copy {
+      font-family: var(--font-pixel);
+      font-size: 0.74rem;
+      color: #86efac;
+    }
+    footer .footer-note {
+      font-size: 0.78rem;
+      color: #9e9e9e;
+      line-height: 1.5;
+    }
+
     /* Modals */
     .modal-backdrop {
       position: fixed; inset: 0;
@@ -638,6 +697,12 @@
             </span>
             <span class="badge-dot" id="favCount">0</span>
           </button>
+          <button type="button" class="menu-item" id="menuServerBtn">
+            <span class="menu-item-left">
+              <img class="mc-icon" width="20" height="20" src="https://raw.githubusercontent.com/minecraftlyn/Mcphoto/1eff7e3c36c6973758c9ff98cb8be43611327f74/Project%2027%20%5BCA5E670%5D.png" alt="Server" />
+              Server
+            </span>
+          </button>
           <button type="button" class="menu-item" id="menuAboutBtn">
             <span class="menu-item-left">
               <img class="mc-icon" width="20" height="20" src="https://raw.githubusercontent.com/minecraftlyn/Mcphoto/e82dd9a2e90e128b5a7ce98e8ca9b99db40cd064/Project%2027%20%5BBDA26AA%5D.png" alt="About" />
@@ -684,6 +749,27 @@
       <div id="detailContent"></div>
     </section>
 
+    <!-- SERVER VIEW -->
+    <section id="serverView" class="hidden">
+      <div class="breadcrumb">
+        <a id="serverHomeLink">Home</a> <span>»</span> <span>Server</span>
+      </div>
+      <div class="detail-card">
+        <h2 class="detail-title" style="color:#86efac;">
+          <img class="mc-icon" width="24" height="24" src="https://raw.githubusercontent.com/minecraftlyn/Mcphoto/1eff7e3c36c6973758c9ff98cb8be43611327f74/Project%2027%20%5BCA5E670%5D.png" alt="Server" />
+          MinecraftLYN Server
+        </h2>
+        <div class="server-box">
+          <img class="mc-icon" width="44" height="44" src="https://raw.githubusercontent.com/minecraftlyn/Mcphoto/348bed2a3b13aaeea8e2bdda2ef3619e0d342582/Project%2027%20%5B2A403E6%5D.png" alt="Allay" />
+          <div class="server-wait-title">Please wait...</div>
+          <div class="server-wait-sub">မကြာမီ လာမည်</div>
+        </div>
+        <div class="action-row">
+          <button type="button" class="btn-primary" id="serverBackBtn">← Back to Resources</button>
+        </div>
+      </div>
+    </section>
+
     <!-- ABOUT VIEW -->
     <section id="aboutView" class="hidden">
       <div class="breadcrumb">
@@ -694,23 +780,44 @@
           <img class="mc-icon" width="26" height="26" src="https://raw.githubusercontent.com/minecraftlyn/Mcphoto/e82dd9a2e90e128b5a7ce98e8ca9b99db40cd064/Project%2027%20%5BBDA26AA%5D.png" alt="Book" />
           About MinecraftLYN
         </h2>
-        <p class="detail-desc">
-MinecraftLYN is a Minecraft Resource Hub for discovering Addons, Shaders, Maps, Texture Packs, and Mods easily on mobile and desktop.
 
-Every resource page includes screenshots, version compatibility, uploader credits, installation steps, ratings, comments, and a report button if a link breaks.
+        <p class="detail-desc">
+MinecraftLYN သည် Minecraft ကစားသူများအတွက် Addons၊ Shaders၊ Maps၊ Texture Packs နဲ့ Mods များကို လွယ်ကူလျင်မြန်စွာ ရှာဖွေပြီး Download လုပ်နိုင်ရန် ဖန်တီးထားသော Community Resource Sharing Website ဖြစ်ပါသည်။ ဖုန်း (Mobile) နှင့် ကွန်ပျူတာ (Desktop) နှစ်မျိုးလုံးတွင် အဆင်ပြေစွာ အသုံးပြုနိုင်ရန် ဒီဇိုင်းရေးဆွဲထားပါသည်။
         </p>
-        <h3 class="detail-section-title">How to Install .mcaddon / .mcpack / .mcworld</h3>
+
+        <h3 class="detail-section-title">
+          <img class="mc-icon" width="18" height="18" src="https://raw.githubusercontent.com/minecraftlyn/Mcphoto/eeda10b1487d44258210de697278b48eb6652f02/Project%2027%20%5B04B7FCB%5D.png" alt="Credit" />
+          Original Creator Credits & Sharing Notice
+        </h3>
+        <div class="info-box">
+          ဤ Website တွင် မျှဝေပေးထားသော Addon၊ Shader၊ Map၊ Texture Pack နှင့် Mod ဖိုင်အားလုံး၏ မူရင်းဖန်တီးသူများ (Original Creators) ကို အပြည့်အဝ Credit ပေးအပ်ပါသည်။ မူရင်းဖန်တီးသူများ၏ ကြိုးစားအားထုတ်မှုနှင့် ဖန်တီးမှုများကို လေးစားသောအားဖြင့် ဖြစ်နိုင်သမျှ Uploader / Creator အချက်အလက်များကို ဖော်ပြထားပါသည်။ မူရင်းဖန်တီးသူ တစ်ဦးတစ်ယောက်အနေဖြင့် မိမိဖန်တီးထားသော ဖိုင်ကို ဤနေရာတွင် မဖော်ပြလိုပါက Report / Contact မှတစ်ဆင့် အသိပေးနိုင်ပါသည်။
+        </div>
+
+        <h3 class="detail-section-title">
+          <img class="mc-icon" width="18" height="18" src="https://raw.githubusercontent.com/minecraftlyn/Mcphoto/fd53d866da01396774ee55736d7f4b60fc862cf5/Project%2027%20%5BDA8B3C2%5D.png" alt="Guide" />
+          How to Install .mcaddon / .mcpack / .mcworld
+        </h3>
         <ol class="step-list">
-          <li>Click <strong>Download</strong> on any resource page.</li>
-          <li>Open the downloaded file with Minecraft.</li>
-          <li>Wait for <em>"Successfully imported"</em> and activate it in your World Settings.</li>
+          <li>ကိုယ်လိုချင်တဲ့ Resource Page ထဲဝင်ပြီး <strong>Download</strong> ခလုတ်ကို နှိပ်ပါ။</li>
+          <li>Download ပြီးသွားတဲ့ ဖိုင်ကို နှိပ်ပြီး <strong>Minecraft</strong> ဖြင့် ဖွင့်ပါ။</li>
+          <li><em>"Successfully imported"</em> ဆိုတဲ့ စာတက်လာရင် World Settings ထဲက Behavior Pack / Resource Pack မှာ Active လုပ်ပြီး ကစားနိုင်ပါပြီ။</li>
         </ol>
+
         <div class="action-row">
           <button type="button" class="btn-primary" id="aboutBackBtn">← Back to Resources</button>
         </div>
       </div>
     </section>
   </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-copy">© 2026 MinecraftLYN • Community Resource Sharing Hub</div>
+      <div class="footer-note">
+        All addons, shaders, maps, textures, and mods belong to their respective original creators. Full credit to original creators. Not an official Minecraft product and not affiliated with Mojang or Microsoft.
+      </div>
+    </div>
+  </footer>
 
   <!-- LIGHTBOX -->
   <div id="lightbox" class="modal-backdrop hidden">
@@ -726,6 +833,7 @@ Every resource page includes screenshots, version compatibility, uploader credit
         <option value="Broken Download Link">Broken Download Link</option>
         <option value="Addon Not Working">Addon Not Working / Crash</option>
         <option value="Wrong Version Info">Wrong Version Info</option>
+        <option value="Creator Removal Request">Creator Removal Request</option>
         <option value="Other">Other</option>
       </select>
       <textarea id="reportNote" class="field-textarea" rows="3" placeholder="Details (optional)..."></textarea>
@@ -997,6 +1105,7 @@ Every resource page includes screenshots, version compatibility, uploader credit
     function showSection(sectionId) {
       document.getElementById("listView").classList.add("hidden");
       document.getElementById("detailView").classList.add("hidden");
+      document.getElementById("serverView").classList.add("hidden");
       document.getElementById("aboutView").classList.add("hidden");
       document.getElementById(sectionId).classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1220,6 +1329,8 @@ Every resource page includes screenshots, version compatibility, uploader credit
 
     document.getElementById("goHomeBrand").onclick = goHome;
     document.getElementById("menuHomeBtn").onclick = goHome;
+    document.getElementById("serverHomeLink").onclick = goHome;
+    document.getElementById("serverBackBtn").onclick = goHome;
     document.getElementById("aboutHomeLink").onclick = goHome;
     document.getElementById("aboutBackBtn").onclick = goHome;
 
@@ -1231,6 +1342,14 @@ Every resource page includes screenshots, version compatibility, uploader credit
       history.pushState({}, "", window.location.pathname);
       showSection("listView");
       renderList();
+    };
+
+    document.getElementById("menuServerBtn").onclick = () => {
+      currentViewMode = "server";
+      document.title = "Server | MinecraftLYN";
+      setActiveMenu("menuServerBtn");
+      closeDropdowns();
+      showSection("serverView");
     };
 
     document.getElementById("menuAboutBtn").onclick = () => {
