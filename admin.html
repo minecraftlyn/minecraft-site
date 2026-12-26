@@ -74,6 +74,7 @@
       justify-content: center; gap: 6px; text-decoration: none;
     }
     .btn:hover { background: var(--green-bright); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-ghost {
       background: #222222; color: #ffffff; border: 2px solid #3a3a3a;
       padding: 8px 13px; border-radius: 4px; font-family: var(--font-pixel);
@@ -241,6 +242,11 @@
       <label>Installation Steps (one per line)</label>
       <textarea id="fSteps" rows="2" placeholder="Download file&#10;Open with Minecraft"></textarea>
 
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:#86efac; margin-top:14px;">
+        <input type="checkbox" id="fNotifyTg" checked style="width:auto;" />
+        <span>Broadcast to Telegram Bot Users</span>
+      </label>
+
       <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
         <button class="btn-ghost" id="closeFormBtn">Cancel</button>
         <button class="btn" id="saveFormBtn">Publish Resource</button>
@@ -256,6 +262,7 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const STAR_ICON = "https://raw.githubusercontent.com/minecraftlyn/Mcphoto/c2c4a73f0b477a3d7754afe88356997f85d2c0c4/Project%2033%20%5BF770747%5D.png";
+    const WORKER_URL = "https://minecraflyn-bot.knightlbo36.workers.dev";
 
     const firebaseConfig = {
       apiKey: "AIzaSyA2PCcZVyswD1iciMH75zT7WueNGCiiyEc",
@@ -270,6 +277,37 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     let resources = [];
+
+    function parseSizeMb(sizeStr) {
+      const m = String(sizeStr || "").trim().match(/([\d.]+)\s*(mb|gb|kb)?/i);
+      if (!m) return 0;
+      const val = parseFloat(m[1]);
+      if (isNaN(val)) return 0;
+      const unit = (m[2] || "mb").toLowerCase();
+      if (unit === "gb") return val * 1024;
+      if (unit === "kb") return val / 1024;
+      return val;
+    }
+
+    async function notifyTgBot(resourcePayload) {
+      try {
+        const res = await fetch(`${WORKER_URL}/broadcast`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "broadcast",
+            resource: {
+              ...resourcePayload,
+              fileSizeMb: parseSizeMb(resourcePayload.fileSize)
+            }
+          })
+        });
+        return await res.json();
+      } catch (err) {
+        console.error("Telegram broadcast failed:", err);
+        return { ok: false };
+      }
+    }
 
     function formatTimeAgo(timestamp) {
       if (!timestamp) return "";
@@ -422,6 +460,7 @@
       document.getElementById("fDesc").value = item?.description || "";
       document.getElementById("fFeatures").value = (item?.features || []).join("\n");
       document.getElementById("fSteps").value = (item?.installSteps || []).join("\n");
+      document.getElementById("fNotifyTg").checked = !item;
       document.getElementById("formModal").classList.remove("hidden");
     }
 
@@ -429,41 +468,65 @@
     document.getElementById("closeFormBtn").onclick = () => document.getElementById("formModal").classList.add("hidden");
 
     document.getElementById("saveFormBtn").onclick = async () => {
+      const btn = document.getElementById("saveFormBtn");
       const id = document.getElementById("editId").value;
       const title = document.getElementById("fTitle").value.trim();
       const downloadUrl = document.getElementById("fDownload").value.trim();
       if (!title || !downloadUrl) return alert("Title and Download URL are required.");
 
+      const splitLines = (elId) =>
+        document.getElementById(elId).value.split("\n").map(s => s.trim()).filter(Boolean);
+
+      const fileSize = document.getElementById("fSize").value.trim();
       const payload = {
         title,
         uploadedBy: document.getElementById("fUploader").value.trim() || "Admin",
         category: document.getElementById("fCategory").value,
         mcVersion: document.getElementById("fVersion").value.trim(),
         thumbnailUrl: document.getElementById("fThumb").value.trim(),
-        screenshots: document.getElementById("fScreenshots").value.split("\n").map(s => s.trim()).filter(Boolean),
+        screenshots: splitLines("fScreenshots"),
         downloadUrl,
-        fileFormat: document.getElementById("fFormat").value.trim(),
-        fileSize: document.getElementById("fSize").value.trim(),
+        fileFormat: document.getElementById("fFormat").value.trim() || ".mcaddon",
+        fileSize,
+        fileSizeMb: parseSizeMb(fileSize),
         description: document.getElementById("fDesc").value.trim(),
-        features: document.getElementById("fFeatures").value.split("\n").map(s => s.trim()).filter(Boolean),
-        installSteps: document.getElementById("fSteps").value.split("\n").map(s => s.trim()).filter(Boolean),
+        features: splitLines("fFeatures"),
+        installSteps: splitLines("fSteps"),
         updatedAt: serverTimestamp()
       };
 
+      const shouldBroadcast = document.getElementById("fNotifyTg").checked;
+
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
       try {
+        let docId = id;
         if (id) {
           await updateDoc(doc(db, "resources", id), payload);
         } else {
-          payload.downloads = 0;
-          payload.ratingSum = 0;
-          payload.ratingCount = 0;
-          payload.createdAt = serverTimestamp();
-          await addDoc(collection(db, "resources"), payload);
+          const ref = await addDoc(collection(db, "resources"), {
+            ...payload,
+            downloads: 0,
+            ratingSum: 0,
+            ratingCount: 0,
+            createdAt: serverTimestamp()
+          });
+          docId = ref.id;
         }
+
+        if (shouldBroadcast) {
+          btn.textContent = "Sending to TG...";
+          await notifyTgBot({ id: docId, ...payload });
+        }
+
         document.getElementById("formModal").classList.add("hidden");
-        loadResources();
-      } catch (e) {
-        alert("Save failed: " + e.message);
+        await loadResources();
+      } catch (err) {
+        alert("Save failed: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Publish Resource";
       }
     };
   </script>
