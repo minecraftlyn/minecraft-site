@@ -262,7 +262,8 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const STAR_ICON = "https://raw.githubusercontent.com/minecraftlyn/Mcphoto/c2c4a73f0b477a3d7754afe88356997f85d2c0c4/Project%2033%20%5BF770747%5D.png";
-    const WORKER_URL = "https://minecraflyn-bot.knightlbo36.workers.dev";
+    const WORKER_URL = "https://lyn-bot.knightlbo36.workers.dev";
+    const BROADCAST_SECRET = "mlyn_sec_2026_change_me";
 
     const firebaseConfig = {
       apiKey: "AIzaSyA2PCcZVyswD1iciMH75zT7WueNGCiiyEc",
@@ -277,6 +278,14 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     let resources = [];
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     function parseSizeMb(sizeStr) {
       const m = String(sizeStr || "").trim().match(/([\d.]+)\s*(mb|gb|kb)?/i);
@@ -293,7 +302,10 @@
       try {
         const res = await fetch(`${WORKER_URL}/broadcast`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "x-broadcast-key": BROADCAST_SECRET
+          },
           body: JSON.stringify({
             action: "broadcast",
             resource: {
@@ -345,8 +357,11 @@
     document.getElementById("loginBtn").onclick = async () => {
       const email = document.getElementById("loginEmail").value.trim();
       const pass = document.getElementById("loginPass").value;
-      try { await signInWithEmailAndPassword(auth, email, pass); }
-      catch (e) { alert("Login failed: " + e.message); }
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (e) {
+        alert("Login failed: " + e.message);
+      }
     };
 
     document.getElementById("logoutBtn").onclick = () => signOut(auth);
@@ -357,6 +372,7 @@
       document.getElementById("resourcesList").classList.remove("hidden");
       document.getElementById("reportsList").classList.add("hidden");
     };
+
     document.getElementById("tabReportsBtn").onclick = () => {
       document.getElementById("tabReportsBtn").classList.add("active");
       document.getElementById("tabResourcesBtn").classList.remove("active");
@@ -380,19 +396,19 @@
           <div class="card">
             <div class="res-row">
               <div>
-                <div class="res-title">${r.title || "Untitled"}</div>
+                <div class="res-title">${escapeHtml(r.title || "Untitled")}</div>
                 <div class="res-meta">
-                  <span>By: ${r.uploadedBy || "Admin"}</span>
-                  <span>• ${(r.category || "addon").toUpperCase()}</span>
-                  ${r.mcVersion ? `<span>• ${r.mcVersion}</span>` : ""}
-                  <span>• ↓ ${r.downloads || 0}</span>
-                  <span style="color:#facc15;"><img class="mc-icon" width="13" height="13" src="${STAR_ICON}" alt="★" /> ${avg}</span>
-                  ${ago ? `<span>• ${ago}</span>` : ""}
+                  <span>By: ${escapeHtml(r.uploadedBy || "Admin")}</span>
+                  <span>• ${escapeHtml((r.category || "addon").toUpperCase())}</span>
+                  ${r.mcVersion ? `<span>• ${escapeHtml(r.mcVersion)}</span>` : ""}
+                  <span>• ↓ ${Number(r.downloads || 0)}</span>
+                  <span style="color:#facc15;"><img class="mc-icon" width="13" height="13" src="${STAR_ICON}" alt="★" /> ${escapeHtml(avg)}</span>
+                  ${ago ? `<span>• ${escapeHtml(ago)}</span>` : ""}
                 </div>
               </div>
               <div class="row-actions">
-                <button class="btn-ghost" data-edit="${r.id}">Edit</button>
-                <button class="btn-danger" data-del="${r.id}">Delete</button>
+                <button class="btn-ghost" data-edit="${escapeHtml(r.id)}">Edit</button>
+                <button class="btn-danger" data-del="${escapeHtml(r.id)}">Delete</button>
               </div>
             </div>
           </div>
@@ -426,10 +442,10 @@
             <div class="card">
               <div class="res-row">
                 <div>
-                  <span class="res-title">${r.resourceTitle || "Resource"}</span> — <span class="pixel-font" style="font-size:0.76rem;color:#fca5a5;">${r.reason}</span>
-                  <div class="res-meta">${r.note || ""}${ago ? ` • ${ago}` : ""}</div>
+                  <span class="res-title">${escapeHtml(r.resourceTitle || "Resource")}</span> — <span class="pixel-font" style="font-size:0.76rem;color:#fca5a5;">${escapeHtml(r.reason || "")}</span>
+                  <div class="res-meta">${escapeHtml(r.note || "")}${ago ? ` • ${escapeHtml(ago)}` : ""}</div>
                 </div>
-                <button class="btn-danger" data-del-rep="${d.id}">Resolve / Delete</button>
+                <button class="btn-danger" data-del-rep="${escapeHtml(d.id)}">Resolve / Delete</button>
               </div>
             </div>
           `;
