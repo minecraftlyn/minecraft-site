@@ -406,6 +406,18 @@
       text-transform: uppercase;
     }
 
+    .about-tagline {
+      margin-top: 18px;
+      padding: 12px 14px;
+      background: #141414;
+      border-left: 3px solid var(--green-bright);
+      border-radius: 4px;
+      font-family: var(--font-pixel);
+      font-size: 0.82rem;
+      color: #86efac;
+      text-align: center;
+    }
+
     .feature-list, .step-list { padding-left: 20px; color: #e5e5e5; font-size: 0.92rem; }
     .feature-list li, .step-list li { margin-bottom: 6px; }
 
@@ -627,6 +639,9 @@
             <span class="menu-item-left">Saved</span>
             <span class="badge-dot" id="favCountBadge">0</span>
           </button>
+          <button type="button" class="menu-item" data-nav="about">
+            <span class="menu-item-left">About</span>
+          </button>
         </div>
       </div>
     </div>
@@ -662,6 +677,47 @@
       <nav class="breadcrumb" id="breadcrumb"></nav>
       <div class="detail-card" id="detailContent"></div>
       <div class="detail-card" id="commentsSection"></div>
+    </section>
+
+    <section id="aboutView" class="hidden">
+      <nav class="breadcrumb">
+        <a id="bcAboutHome">Home</a>
+        <span>/</span>
+        <span>ABOUT</span>
+      </nav>
+      <div class="detail-card">
+        <div class="detail-title">About Minecraft LYN</div>
+        <div class="detail-desc">Minecraft LYN – Premium Bedrock Resources is a community-driven platform dedicated to sharing Minecraft Bedrock Edition content, including Add-ons, Shaders, Texture Packs, Maps, and other exciting resources.
+
+Our goal is to make discovering and accessing Minecraft resources easier for players while supporting the original creators who make these amazing creations possible.</div>
+
+        <div class="detail-section-title">What We Do</div>
+        <ul class="feature-list">
+          <li><strong>Add-on Sharing:</strong> Discover and download a variety of Minecraft Bedrock add-ons.</li>
+          <li><strong>Shaders &amp; Texture Packs:</strong> Explore visual enhancements to improve your Minecraft experience.</li>
+          <li><strong>Maps &amp; Resources:</strong> Find interesting worlds, maps, and other useful resources.</li>
+          <li><strong>Creator Credits:</strong> We respect the hard work of original creators. All shared content is credited to its respective creator whenever the information is available.</li>
+          <li><strong>Easy Access:</strong> We aim to provide organized descriptions, useful information, screenshots, and convenient download links.</li>
+        </ul>
+
+        <div class="detail-section-title">Respecting Original Creators</div>
+        <div class="detail-desc">We believe every creator deserves recognition for their work.
+
+Minecraft LYN does not claim ownership of third-party content shared on this website. All rights belong to their respective owners and creators. Original creators are credited whenever possible, and we encourage users to visit the original sources.
+
+If you are a content creator and have concerns about your work being featured on our website, please contact us for assistance.</div>
+
+        <div class="detail-section-title">Our Mission</div>
+        <div class="detail-desc">Our mission is to build a reliable and accessible resource hub for the Minecraft Bedrock community, helping players discover new content while giving proper recognition to the creators behind it.</div>
+
+        <div class="about-tagline">Explore More. Create More. Play More.</div>
+
+        <div class="action-row">
+          <div class="secondary-actions">
+            <button type="button" class="btn-secondary" id="backFromAboutBtn">← Back to Home</button>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -873,6 +929,7 @@
       document.getElementById("heroBanner").classList.add("hidden");
       document.getElementById("toolbarSection").classList.add("hidden");
       document.getElementById("homeView").classList.add("hidden");
+      document.getElementById("aboutView").classList.add("hidden");
       document.getElementById("detailView").classList.remove("hidden");
 
       document.getElementById("breadcrumb").innerHTML = `
@@ -1028,13 +1085,45 @@
     function goHome() {
       currentDetailId = null;
       document.getElementById("detailView").classList.add("hidden");
+      document.getElementById("aboutView").classList.add("hidden");
       document.getElementById("heroBanner").classList.remove("hidden");
       document.getElementById("toolbarSection").classList.remove("hidden");
       document.getElementById("homeView").classList.remove("hidden");
       renderGrid();
     }
 
-    document.getElementById("goHomeBrand").onclick = goHome;
+    function openAbout() {
+      currentDetailId = null;
+      document.getElementById("heroBanner").classList.add("hidden");
+      document.getElementById("toolbarSection").classList.add("hidden");
+      document.getElementById("homeView").classList.add("hidden");
+      document.getElementById("detailView").classList.add("hidden");
+      document.getElementById("aboutView").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("goHomeBrand").onclick = () => {
+      showFavoritesOnly = false;
+      document.querySelectorAll("#menuDropdown .menu-item").forEach(m => {
+        m.classList.toggle("active", m.dataset.nav === "home");
+      });
+      goHome();
+    };
+    document.getElementById("bcAboutHome").onclick = () => {
+      showFavoritesOnly = false;
+      document.querySelectorAll("#menuDropdown .menu-item").forEach(m => {
+        m.classList.toggle("active", m.dataset.nav === "home");
+      });
+      goHome();
+    };
+    document.getElementById("backFromAboutBtn").onclick = () => {
+      showFavoritesOnly = false;
+      document.querySelectorAll("#menuDropdown .menu-item").forEach(m => {
+        m.classList.toggle("active", m.dataset.nav === "home");
+      });
+      goHome();
+    };
+
     document.getElementById("searchInput").oninput = (e) => {
       searchQuery = e.target.value;
       renderGrid();
@@ -1069,9 +1158,13 @@
     document.querySelectorAll("#menuDropdown .menu-item").forEach(item => {
       item.onclick = () => {
         const nav = item.dataset.nav;
-        showFavoritesOnly = nav === "favorites";
         document.querySelectorAll("#menuDropdown .menu-item").forEach(m => m.classList.remove("active"));
         item.classList.add("active");
+        if (nav === "about") {
+          openAbout();
+          return;
+        }
+        showFavoritesOnly = nav === "favorites";
         goHome();
       };
     });
