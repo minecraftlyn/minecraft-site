@@ -105,7 +105,7 @@
       display: none;
       position: absolute;
       right: 0; top: 48px;
-      width: 235px;
+      width: 245px;
       background: var(--bg-panel);
       border: 2px solid var(--green-bright);
       border-radius: 4px;
@@ -406,6 +406,27 @@
       text-transform: uppercase;
     }
 
+    .server-box {
+      text-align: center;
+      padding: 36px 18px;
+      background: #141414;
+      border: 2px dashed #3a3a3a;
+      border-radius: 4px;
+      margin: 14px 0;
+    }
+    .server-wait-title {
+      font-family: var(--font-title);
+      font-size: clamp(0.95rem, 3vw, 1.25rem);
+      color: #86efac;
+      margin-top: 12px;
+    }
+    .server-wait-sub {
+      font-family: var(--font-pixel);
+      font-size: 0.82rem;
+      color: #b3b3b3;
+      margin-top: 8px;
+    }
+
     .about-tagline {
       margin-top: 18px;
       padding: 12px 14px;
@@ -633,14 +654,29 @@
         <button type="button" class="icon-btn" id="menuBtn" aria-label="Menu" title="Menu">☰</button>
         <div class="menu-dropdown" id="menuDropdown">
           <button type="button" class="menu-item active" data-nav="home">
-            <span class="menu-item-left">Home</span>
+            <span class="menu-item-left">
+              <img class="mc-icon" width="18" height="18" src="https://raw.githubusercontent.com/minecraftlyn/Mcphoto/eeda10b1487d44258210de697278b48eb6652f02/Project%2027%20%5B04B7FCB%5D.png" alt="" />
+              Home
+            </span>
           </button>
           <button type="button" class="menu-item" data-nav="favorites">
-            <span class="menu-item-left">Saved</span>
+            <span class="menu-item-left">
+              <img class="mc-icon" width="18" height="18" src="https://raw.githubusercontent.com/minecraftlyn/Mcphoto/1eff7e3c36c6973758c9ff98cb8be43611327f74/Project%2027%20%5BCA5E670%5D.png" alt="" />
+              Favorites
+            </span>
             <span class="badge-dot" id="favCountBadge">0</span>
           </button>
+          <button type="button" class="menu-item" data-nav="server">
+            <span class="menu-item-left">
+              <img class="mc-icon" width="18" height="18" src="https://raw.githubusercontent.com/minecraftlyn/Mcphoto/1493e84c9d07d42fb30d3e2530d73ce15e44a0cf/Project%2027%20%5BFF39E13%5D.png" alt="" />
+              Server
+            </span>
+          </button>
           <button type="button" class="menu-item" data-nav="about">
-            <span class="menu-item-left">About</span>
+            <span class="menu-item-left">
+              <img class="mc-icon" width="18" height="18" src="https://raw.githubusercontent.com/minecraftlyn/Mcphoto/fd53d866da01396774ee55736d7f4b60fc862cf5/Project%2027%20%5BDA8B3C2%5D.png" alt="" />
+              About
+            </span>
           </button>
         </div>
       </div>
@@ -679,6 +715,30 @@
       <div class="detail-card" id="commentsSection"></div>
     </section>
 
+    <section id="serverView" class="hidden">
+      <nav class="breadcrumb">
+        <a id="bcServerHome">Home</a>
+        <span>/</span>
+        <span>SERVER</span>
+      </nav>
+      <div class="detail-card">
+        <div class="detail-title">
+          <img class="mc-icon" width="22" height="22" src="https://raw.githubusercontent.com/minecraftlyn/Mcphoto/1493e84c9d07d42fb30d3e2530d73ce15e44a0cf/Project%2027%20%5BFF39E13%5D.png" alt="" />
+          MinecraftLYN Server
+        </div>
+        <div class="server-box">
+          <img class="mc-icon" width="42" height="42" src="https://raw.githubusercontent.com/minecraftlyn/Mcphoto/348bed2a3b13aaeea8e2bdda2ef3619e0d342582/Project%2027%20%5B2A403E6%5D.png" alt="" />
+          <div class="server-wait-title">Coming Soon</div>
+          <div class="server-wait-sub">Server features and details are being prepared.</div>
+        </div>
+        <div class="action-row">
+          <div class="secondary-actions">
+            <button type="button" class="btn-secondary" id="backFromServerBtn">← Back to Home</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="aboutView" class="hidden">
       <nav class="breadcrumb">
         <a id="bcAboutHome">Home</a>
@@ -686,7 +746,10 @@
         <span>ABOUT</span>
       </nav>
       <div class="detail-card">
-        <div class="detail-title">About Minecraft LYN</div>
+        <div class="detail-title">
+          <img class="mc-icon" width="22" height="22" src="https://raw.githubusercontent.com/minecraftlyn/Mcphoto/fd53d866da01396774ee55736d7f4b60fc862cf5/Project%2027%20%5BDA8B3C2%5D.png" alt="" />
+          About Minecraft LYN
+        </div>
         <div class="detail-desc">Minecraft LYN – Premium Bedrock Resources is a community-driven platform dedicated to sharing Minecraft Bedrock Edition content, including Add-ons, Shaders, Texture Packs, Maps, and other exciting resources.
 
 Our goal is to make discovering and accessing Minecraft resources easier for players while supporting the original creators who make these amazing creations possible.</div>
@@ -756,6 +819,7 @@ If you are a content creator and have concerns about your work being featured on
 
     const FALLBACK_THUMB = "https://raw.githubusercontent.com/minecraftlyn/Mcphoto/main/bitmap2216761670976185018.png";
     const STAR_ICON = "https://raw.githubusercontent.com/minecraftlyn/Mcphoto/c2c4a73f0b477a3d7754afe88356997f85d2c0c4/Project%2033%20%5BF770747%5D.png";
+    const DOWNLOAD_ICON = "https://raw.githubusercontent.com/minecraftlyn/Mcphoto/e82dd9a2e90e128b5a7ce98e8ca9b99db40cd064/Project%2027%20%5BBDA26AA%5D.png";
 
     const firebaseConfig = {
       apiKey: "AIzaSyA2PCcZVyswD1iciMH75zT7WueNGCiiyEc",
@@ -899,7 +963,9 @@ If you are a content creator and have concerns about your work being featured on
                 ${r.fileSize ? `<span class="tag">${escapeHtml(r.fileSize)}</span>` : ""}
               </div>
               <div class="card-stats">
-                <span class="stat-item">↓ ${Number(r.downloads || 0)}</span>
+                <span class="stat-item">
+                  <img class="mc-icon" width="13" height="13" src="${DOWNLOAD_ICON}" alt="↓" /> ${Number(r.downloads || 0)}
+                </span>
                 <span class="stat-item" style="color:var(--gold);">
                   <img class="mc-icon" width="13" height="13" src="${STAR_ICON}" alt="★" /> ${escapeHtml(avg)}
                 </span>
@@ -929,6 +995,7 @@ If you are a content creator and have concerns about your work being featured on
       document.getElementById("heroBanner").classList.add("hidden");
       document.getElementById("toolbarSection").classList.add("hidden");
       document.getElementById("homeView").classList.add("hidden");
+      document.getElementById("serverView").classList.add("hidden");
       document.getElementById("aboutView").classList.add("hidden");
       document.getElementById("detailView").classList.remove("hidden");
 
@@ -955,7 +1022,9 @@ If you are a content creator and have concerns about your work being featured on
           ${r.mcVersion ? `<span class="tag">${escapeHtml(r.mcVersion)}</span>` : ""}
           ${r.fileFormat ? `<span class="tag">${escapeHtml(r.fileFormat)}</span>` : ""}
           ${r.fileSize ? `<span class="tag">${escapeHtml(r.fileSize)}</span>` : ""}
-          <span class="tag">↓ ${Number(r.downloads || 0)}</span>
+          <span class="tag">
+            <img class="mc-icon" width="12" height="12" src="${DOWNLOAD_ICON}" alt="↓" /> ${Number(r.downloads || 0)}
+          </span>
           <span class="tag" style="color:var(--gold);">★ ${escapeHtml(avg)} (${Number(r.ratingCount || 0)})</span>
         </div>
 
@@ -979,7 +1048,10 @@ If you are a content creator and have concerns about your work being featured on
         ` : ""}
 
         <div class="action-row">
-          <button type="button" class="btn-primary" id="downloadBtn">Download (${escapeHtml(r.fileSize || "File")})</button>
+          <button type="button" class="btn-primary" id="downloadBtn">
+            <img class="mc-icon" width="16" height="16" src="${DOWNLOAD_ICON}" alt="" />
+            Download (${escapeHtml(r.fileSize || "File")})
+          </button>
           <div class="secondary-actions">
             <button type="button" class="btn-secondary" id="shareBtn">Share Link</button>
             <button type="button" class="btn-danger" id="openReportBtn">Report Issue</button>
@@ -1085,11 +1157,23 @@ If you are a content creator and have concerns about your work being featured on
     function goHome() {
       currentDetailId = null;
       document.getElementById("detailView").classList.add("hidden");
+      document.getElementById("serverView").classList.add("hidden");
       document.getElementById("aboutView").classList.add("hidden");
       document.getElementById("heroBanner").classList.remove("hidden");
       document.getElementById("toolbarSection").classList.remove("hidden");
       document.getElementById("homeView").classList.remove("hidden");
       renderGrid();
+    }
+
+    function openServer() {
+      currentDetailId = null;
+      document.getElementById("heroBanner").classList.add("hidden");
+      document.getElementById("toolbarSection").classList.add("hidden");
+      document.getElementById("homeView").classList.add("hidden");
+      document.getElementById("detailView").classList.add("hidden");
+      document.getElementById("aboutView").classList.add("hidden");
+      document.getElementById("serverView").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function openAbout() {
@@ -1098,31 +1182,24 @@ If you are a content creator and have concerns about your work being featured on
       document.getElementById("toolbarSection").classList.add("hidden");
       document.getElementById("homeView").classList.add("hidden");
       document.getElementById("detailView").classList.add("hidden");
+      document.getElementById("serverView").classList.add("hidden");
       document.getElementById("aboutView").classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    document.getElementById("goHomeBrand").onclick = () => {
+    function resetToHome() {
       showFavoritesOnly = false;
       document.querySelectorAll("#menuDropdown .menu-item").forEach(m => {
         m.classList.toggle("active", m.dataset.nav === "home");
       });
       goHome();
-    };
-    document.getElementById("bcAboutHome").onclick = () => {
-      showFavoritesOnly = false;
-      document.querySelectorAll("#menuDropdown .menu-item").forEach(m => {
-        m.classList.toggle("active", m.dataset.nav === "home");
-      });
-      goHome();
-    };
-    document.getElementById("backFromAboutBtn").onclick = () => {
-      showFavoritesOnly = false;
-      document.querySelectorAll("#menuDropdown .menu-item").forEach(m => {
-        m.classList.toggle("active", m.dataset.nav === "home");
-      });
-      goHome();
-    };
+    }
+
+    document.getElementById("goHomeBrand").onclick = resetToHome;
+    document.getElementById("bcServerHome").onclick = resetToHome;
+    document.getElementById("bcAboutHome").onclick = resetToHome;
+    document.getElementById("backFromServerBtn").onclick = resetToHome;
+    document.getElementById("backFromAboutBtn").onclick = resetToHome;
 
     document.getElementById("searchInput").oninput = (e) => {
       searchQuery = e.target.value;
@@ -1160,6 +1237,10 @@ If you are a content creator and have concerns about your work being featured on
         const nav = item.dataset.nav;
         document.querySelectorAll("#menuDropdown .menu-item").forEach(m => m.classList.remove("active"));
         item.classList.add("active");
+        if (nav === "server") {
+          openServer();
+          return;
+        }
         if (nav === "about") {
           openAbout();
           return;
