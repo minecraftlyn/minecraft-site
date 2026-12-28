@@ -323,12 +323,18 @@
       background: #141414;
       border: 1px solid #3a3a3a;
       border-radius: 4px;
-      padding: 4px 6px;
+      padding: 4px 7px;
       cursor: pointer;
       line-height: 1;
       flex-shrink: 0;
+      color: #ef4444;
+      font-size: 0.95rem;
     }
-    .fav-icon.saved { border-color: var(--danger); background: #2a1212; }
+    .fav-icon.saved {
+      border-color: #ef4444;
+      background: #2f1212;
+      color: #ff4d4d;
+    }
     .tags { display: flex; flex-wrap: wrap; gap: 6px; }
     .tag {
       font-family: var(--font-pixel);
@@ -394,6 +400,17 @@
       line-height: 1.4;
     }
     .detail-desc { color: #e5e5e5; margin: 14px 0; white-space: pre-line; font-size: 0.94rem; }
+    .info-box {
+      background: #141414;
+      border-left: 3px solid var(--green-bright);
+      border-radius: 4px;
+      padding: 12px 14px;
+      margin: 12px 0;
+      color: #e5e5e5;
+      font-size: 0.9rem;
+    }
+    .info-box p { margin-bottom: 6px; }
+    .info-box p:last-child { margin-bottom: 0; }
     .detail-section-title {
       font-family: var(--font-pixel);
       font-size: 0.86rem;
@@ -463,6 +480,35 @@
       padding-top: 16px;
       border-top: 2px solid var(--border);
     }
+    .mc-download-btn {
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(180deg, #4ca832 0%, #367822 100%);
+      color: #ffffff;
+      border: 2px solid #78d658;
+      box-shadow: 0 4px 0 #1e4612, 0 6px 14px rgba(0, 0, 0, 0.45);
+      padding: 14px 20px;
+      border-radius: 4px;
+      font-family: var(--font-pixel);
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-decoration: none;
+      transition: transform 0.1s ease, filter 0.1s ease;
+    }
+    .mc-download-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .mc-download-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #1e4612;
+    }
     .secondary-actions {
       display: flex;
       flex-wrap: wrap;
@@ -501,6 +547,26 @@
       gap: 7px;
     }
     .btn-secondary:hover { border-color: var(--green-bright); color: #86efac; }
+    .btn-save-heart {
+      background: #2a1212;
+      color: #ff6b6b;
+      border: 2px solid #7f1d1d;
+      padding: 9px 14px;
+      border-radius: 4px;
+      font-family: var(--font-pixel);
+      font-weight: 700;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-save-heart.saved {
+      background: #3b1212;
+      border-color: #ef4444;
+      color: #ff4d4d;
+    }
     .btn-danger {
       background: #2a1212;
       color: #fca5a5;
@@ -950,7 +1016,7 @@ If you are a content creator and have concerns about your work being featured on
             <div class="card-body">
               <div class="card-top">
                 <div class="card-title">${escapeHtml(r.title || "Untitled")}</div>
-                <button type="button" class="fav-icon ${isFav ? "saved" : ""}" data-fav="${escapeHtml(r.id)}" title="Save">♥</button>
+                <button type="button" class="fav-icon ${isFav ? "saved" : ""}" data-fav="${escapeHtml(r.id)}" title="Save">${isFav ? "♥" : "♡"}</button>
               </div>
               ${r.description ? `<div class="card-short-desc">${escapeHtml(r.description)}</div>` : ""}
               <div class="card-meta-row">
@@ -1006,13 +1072,24 @@ If you are a content creator and have concerns about your work being featured on
         <span>/</span>
         <span>${escapeHtml(r.title || "Untitled")}</span>
       `;
-      document.getElementById("bcHome").onclick = goHome;
+      document.getElementById("bcHome").onclick = resetToHome;
 
       const thumb = getThumbUrl(r);
       const avg = r.ratingCount ? (r.ratingSum / r.ratingCount).toFixed(1) : "—";
       const features = Array.isArray(r.features) ? r.features : [];
       const steps = Array.isArray(r.installSteps) ? r.installSteps : [];
       const shots = Array.isArray(r.screenshots) ? r.screenshots : [];
+      const isFav = getFavs().includes(r.id);
+
+      const ratingLine = r.ratingText
+        ? `<p><strong>Overall Rating:</strong> ${escapeHtml(r.ratingText)}</p>`
+        : (r.ratingCount ? `<p><strong>Overall Rating:</strong> ${escapeHtml(avg)}/10</p>` : "");
+      const recLine = r.recommendedFor
+        ? `<p><strong>Recommended for:</strong> ${escapeHtml(r.recommendedFor)}</p>`
+        : "";
+      const infoBoxHtml = (ratingLine || recLine)
+        ? `<div class="info-box">${ratingLine}${recLine}</div>`
+        : "";
 
       document.getElementById("detailContent").innerHTML = `
         <img class="detail-hero-img" src="${escapeHtml(thumb)}" alt="${escapeHtml(r.title || "")}" onerror="this.onerror=null;this.src='${FALLBACK_THUMB}';" />
@@ -1029,6 +1106,7 @@ If you are a content creator and have concerns about your work being featured on
         </div>
 
         ${r.description ? `<div class="detail-desc">${escapeHtml(r.description)}</div>` : ""}
+        ${infoBoxHtml}
 
         ${features.length ? `
           <div class="detail-section-title">Features</div>
@@ -1048,11 +1126,14 @@ If you are a content creator and have concerns about your work being featured on
         ` : ""}
 
         <div class="action-row">
-          <button type="button" class="btn-primary" id="downloadBtn">
-            <img class="mc-icon" width="16" height="16" src="${DOWNLOAD_ICON}" alt="" />
-            Download (${escapeHtml(r.fileSize || "File")})
+          <button type="button" class="mc-download-btn" id="downloadBtn">
+            <img class="mc-icon" width="20" height="20" src="${DOWNLOAD_ICON}" alt="" />
+            Download${r.fileSize ? ` (${escapeHtml(r.fileSize)})` : ""}
           </button>
           <div class="secondary-actions">
+            <button type="button" class="btn-save-heart ${isFav ? "saved" : ""}" id="detailSaveBtn">
+              ${isFav ? "♥ SAVED" : "♡ SAVE"}
+            </button>
             <button type="button" class="btn-secondary" id="shareBtn">Share Link</button>
             <button type="button" class="btn-danger" id="openReportBtn">Report Issue</button>
           </div>
@@ -1076,6 +1157,15 @@ If you are a content creator and have concerns about your work being featured on
           r.downloads = Number(r.downloads || 0) + 1;
         } catch {}
         window.open(r.downloadUrl, "_blank", "noopener,noreferrer");
+      };
+
+      document.getElementById("detailSaveBtn").onclick = () => {
+        toggleFav(r.id);
+        const nowFav = getFavs().includes(r.id);
+        const btn = document.getElementById("detailSaveBtn");
+        btn.classList.toggle("saved", nowFav);
+        btn.textContent = nowFav ? "♥ SAVED" : "♡ SAVE";
+        showToast(nowFav ? "Saved to Favorites!" : "Removed from Favorites.");
       };
 
       document.getElementById("shareBtn").onclick = () => {
