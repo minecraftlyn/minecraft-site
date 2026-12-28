@@ -323,17 +323,25 @@
       background: #141414;
       border: 1px solid #3a3a3a;
       border-radius: 4px;
-      padding: 4px 7px;
+      padding: 4px 6px;
       cursor: pointer;
       line-height: 1;
       flex-shrink: 0;
-      color: #ef4444;
-      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fav-icon:not(.saved) img {
+      opacity: 0.4;
+      filter: grayscale(100%);
     }
     .fav-icon.saved {
-      border-color: #ef4444;
-      background: #2f1212;
-      color: #ff4d4d;
+      border-color: var(--danger);
+      background: #2a1212;
+    }
+    .fav-icon.saved img {
+      opacity: 1;
+      filter: none;
     }
     .tags { display: flex; flex-wrap: wrap; gap: 6px; }
     .tag {
@@ -560,7 +568,7 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
     }
     .btn-save-heart.saved {
       background: #3b1212;
@@ -872,8 +880,8 @@ If you are a content creator and have concerns about your work being featured on
 
   <footer>
     <div class="footer-inner">
-      <div class="footer-copy">MinecraftLYN Resource Hub</div>
-      <div class="footer-note">Community resource sharing hub.</div>
+      <div class="footer-copy">© MinecraftLYN Resource Hub — Community Sharing Platform</div>
+      <div class="footer-note">Community resource sharing hub &amp; creator credits. All shared add-ons, shaders, maps, and textures belong to their respective original creators.</div>
     </div>
   </footer>
 
@@ -885,6 +893,7 @@ If you are a content creator and have concerns about your work being featured on
 
     const FALLBACK_THUMB = "https://raw.githubusercontent.com/minecraftlyn/Mcphoto/main/bitmap2216761670976185018.png";
     const STAR_ICON = "https://raw.githubusercontent.com/minecraftlyn/Mcphoto/c2c4a73f0b477a3d7754afe88356997f85d2c0c4/Project%2033%20%5BF770747%5D.png";
+    const HEART_ICON = "https://raw.githubusercontent.com/minecraftlyn/Mcphoto/1eff7e3c36c6973758c9ff98cb8be43611327f74/Project%2027%20%5BCA5E670%5D.png";
     const DOWNLOAD_ICON = "https://raw.githubusercontent.com/minecraftlyn/Mcphoto/e82dd9a2e90e128b5a7ce98e8ca9b99db40cd064/Project%2027%20%5BBDA26AA%5D.png";
 
     const firebaseConfig = {
@@ -963,6 +972,11 @@ If you are a content creator and have concerns about your work being featured on
       allResources.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
       renderNotifications();
       renderGrid();
+      const params = new URLSearchParams(location.search);
+      const initialId = params.get("id");
+      if (initialId && allResources.some(x => x.id === initialId)) {
+        openDetail(initialId, false);
+      }
     }
 
     function renderNotifications() {
@@ -1016,7 +1030,9 @@ If you are a content creator and have concerns about your work being featured on
             <div class="card-body">
               <div class="card-top">
                 <div class="card-title">${escapeHtml(r.title || "Untitled")}</div>
-                <button type="button" class="fav-icon ${isFav ? "saved" : ""}" data-fav="${escapeHtml(r.id)}" title="Save">${isFav ? "♥" : "♡"}</button>
+                <button type="button" class="fav-icon ${isFav ? "saved" : ""}" data-fav="${escapeHtml(r.id)}" title="Save">
+                  <img class="mc-icon" width="16" height="16" src="${HEART_ICON}" alt="Save" />
+                </button>
               </div>
               ${r.description ? `<div class="card-short-desc">${escapeHtml(r.description)}</div>` : ""}
               <div class="card-meta-row">
@@ -1053,10 +1069,16 @@ If you are a content creator and have concerns about your work being featured on
       });
     }
 
-    async function openDetail(id) {
+    async function openDetail(id, pushState = true) {
       const r = allResources.find(x => x.id === id);
       if (!r) return;
       currentDetailId = id;
+
+      if (pushState) {
+        const url = new URL(location.href);
+        url.searchParams.set("id", id);
+        history.pushState({ view: "detail", id }, "", url.toString());
+      }
 
       document.getElementById("heroBanner").classList.add("hidden");
       document.getElementById("toolbarSection").classList.add("hidden");
@@ -1072,7 +1094,12 @@ If you are a content creator and have concerns about your work being featured on
         <span>/</span>
         <span>${escapeHtml(r.title || "Untitled")}</span>
       `;
-      document.getElementById("bcHome").onclick = resetToHome;
+      document.getElementById("bcHome").onclick = () => {
+        const cleanUrl = new URL(location.href);
+        cleanUrl.searchParams.delete("id");
+        history.pushState({ view: "home" }, "", cleanUrl.toString());
+        resetToHome();
+      };
 
       const thumb = getThumbUrl(r);
       const avg = r.ratingCount ? (r.ratingSum / r.ratingCount).toFixed(1) : "—";
@@ -1132,7 +1159,8 @@ If you are a content creator and have concerns about your work being featured on
           </button>
           <div class="secondary-actions">
             <button type="button" class="btn-save-heart ${isFav ? "saved" : ""}" id="detailSaveBtn">
-              ${isFav ? "♥ SAVED" : "♡ SAVE"}
+              <img class="mc-icon" width="16" height="16" src="${HEART_ICON}" alt="" />
+              ${isFav ? "SAVED" : "SAVE"}
             </button>
             <button type="button" class="btn-secondary" id="shareBtn">Share Link</button>
             <button type="button" class="btn-danger" id="openReportBtn">Report Issue</button>
@@ -1164,7 +1192,7 @@ If you are a content creator and have concerns about your work being featured on
         const nowFav = getFavs().includes(r.id);
         const btn = document.getElementById("detailSaveBtn");
         btn.classList.toggle("saved", nowFav);
-        btn.textContent = nowFav ? "♥ SAVED" : "♡ SAVE";
+        btn.innerHTML = `<img class="mc-icon" width="16" height="16" src="${HEART_ICON}" alt="" /> ${nowFav ? "SAVED" : "SAVE"}`;
         showToast(nowFav ? "Saved to Favorites!" : "Removed from Favorites.");
       };
 
@@ -1284,6 +1312,15 @@ If you are a content creator and have concerns about your work being featured on
       });
       goHome();
     }
+
+    window.addEventListener("popstate", (e) => {
+      const state = e.state;
+      if (state?.view === "detail" && state.id) {
+        openDetail(state.id, false);
+      } else {
+        resetToHome();
+      }
+    });
 
     document.getElementById("goHomeBrand").onclick = resetToHome;
     document.getElementById("bcServerHome").onclick = resetToHome;
