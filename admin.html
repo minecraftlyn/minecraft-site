@@ -213,14 +213,20 @@
         </div>
       </div>
 
-      <label>Thumbnail Image URL (raw link)</label>
+      <label>Thumbnail Image URL (auto-filled on upload)</label>
       <input type="url" id="fThumb" placeholder="https://raw.githubusercontent.com/..." />
+      <input type="file" id="pickThumb" accept="image/*" style="margin-top:6px;" />
+      <small id="thumbStatus" style="display:block; color:#86efac; margin-top:4px;"></small>
 
-      <label>Screenshot URLs (one URL per line)</label>
+      <label>Screenshot URLs (one URL per line or pick files)</label>
       <textarea id="fScreenshots" rows="3" placeholder="https://raw.githubusercontent.com/.../ss1.png"></textarea>
+      <input type="file" id="pickScreenshots" accept="image/*" multiple style="margin-top:6px;" />
+      <small id="ssStatus" style="display:block; color:#86efac; margin-top:4px;"></small>
 
-      <label>Download URL *</label>
+      <label>Download URL * (auto-filled on upload)</label>
       <input type="url" id="fDownload" placeholder="https://raw.githubusercontent.com/..." />
+      <input type="file" id="pickDownload" accept=".mcaddon,.mcpack,.mcworld,.mctemplate,.zip,.rar,.7z,.apk,.json,*/*" style="margin-top:6px;" />
+      <small id="dlStatus" style="display:block; color:#86efac; margin-top:4px;"></small>
 
       <div class="grid-2">
         <div>
@@ -263,6 +269,7 @@
 
     const STAR_ICON = "https://raw.githubusercontent.com/minecraftlyn/Mcphoto/c2c4a73f0b477a3d7754afe88356997f85d2c0c4/Project%2033%20%5BF770747%5D.png";
     const WORKER_URL = "https://minecraftlynn-bot.knightlbo36.workers.dev";
+    const UPLOAD_WORKER_URL = "https://minecraftlynn-upload.knightlbo36.workers.dev";
     const BROADCAST_SECRET = "mlyn_sec_2026_change_me";
 
     const firebaseConfig = {
@@ -296,6 +303,41 @@
       if (unit === "gb") return val * 1024;
       if (unit === "kb") return val / 1024;
       return val;
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("Failed to read file"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadFileToWorker(file, folder) {
+      const maxBytes = 50 * 1024 * 1024;
+      if (!file || file.size <= 0) throw new Error("Invalid file");
+      if (file.size > maxBytes) throw new Error("File size exceeds 50MB limit");
+
+      const base64 = await fileToBase64(file);
+      const res = await fetch(`${UPLOAD_WORKER_URL}/upload`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-broadcast-key": BROADCAST_SECRET
+        },
+        body: JSON.stringify({
+          fileName: file.name,
+          folder,
+          base64
+        })
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || `Upload failed (${res.status})`);
+      }
+      return data;
     }
 
     async function notifyTgBot(resourcePayload) {
@@ -468,78 +510,142 @@
       document.getElementById("fUploader").value = item?.uploadedBy || "";
       document.getElementById("fCategory").value = item?.category || "addon";
       document.getElementById("fVersion").value = item?.mcVersion || "";
-      document.getElementById("fThumb").value = item?.thumbnailUrl || "";
-      document.getElementById("fScreenshots").value = (item?.screenshots || []).join("\n");
+      document.getElementById("fThumb").value = item?.thumbnail || "";
+      document.getElementById("fScreenshots").value = Array.isArray(item?.screenshots)
+        ? item.screenshots.join("\n")
+        : (item?.screenshots || "");
       document.getElementById("fDownload").value = item?.downloadUrl || "";
-      document.getElementById("fFormat").value = item?.fileFormat || ".mcaddon";
+      document.getElementById("fFormat").value = item?.fileFormat || "";
       document.getElementById("fSize").value = item?.fileSize || "";
       document.getElementById("fDesc").value = item?.description || "";
-      document.getElementById("fFeatures").value = (item?.features || []).join("\n");
-      document.getElementById("fSteps").value = (item?.installSteps || []).join("\n");
-      document.getElementById("fNotifyTg").checked = !item;
+      document.getElementById("fFeatures").value = Array.isArray(item?.features)
+        ? item.features.join("\n")
+        : (item?.features || "");
+      document.getElementById("fSteps").value = Array.isArray(item?.installSteps)
+        ? item.installSteps.join("\n")
+        : (item?.installSteps || "");
+      document.getElementById("fNotifyTg").checked = true;
+
+      document.getElementById("pickThumb").value = "";
+      document.getElementById("pickScreenshots").value = "";
+      document.getElementById("pickDownload").value = "";
+      document.getElementById("thumbStatus").textContent = "";
+      document.getElementById("ssStatus").textContent = "";
+      document.getElementById("dlStatus").textContent = "";
+
       document.getElementById("formModal").classList.remove("hidden");
     }
 
-    document.getElementById("openAddBtn").onclick = () => openForm();
-    document.getElementById("closeFormBtn").onclick = () => document.getElementById("formModal").classList.add("hidden");
+    document.getElementById("openAddBtn").onclick = () => openForm(null);
+    document.getElementById("closeFormBtn").onclick = () => {
+      document.getElementById("formModal").classList.add("hidden");
+    };
+
+    document.getElementById("pickThumb").onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const statusEl = document.getElementById("thumbStatus");
+      statusEl.textContent = "Uploading thumbnail...";
+      try {
+        const up = await uploadFileToWorker(file, "thumbnails");
+        document.getElementById("fThumb").value = up.raw_url || up.url;
+        statusEl.textContent = `Uploaded (${up.size_mb} MB)`;
+      } catch (err) {
+        statusEl.textContent = "Error: " + err.message;
+      }
+    };
+
+    document.getElementById("pickScreenshots").onchange = async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const statusEl = document.getElementById("ssStatus");
+      const ta = document.getElementById("fScreenshots");
+      const existing = ta.value.split("\n").map(s => s.trim()).filter(Boolean);
+      statusEl.textContent = `Uploading ${files.length} screenshot(s)...`;
+      try {
+        for (const f of files) {
+          const up = await uploadFileToWorker(f, "screenshots");
+          existing.push(up.raw_url || up.url);
+        }
+        ta.value = existing.join("\n");
+        statusEl.textContent = `Uploaded ${files.length} screenshot(s)`;
+      } catch (err) {
+        statusEl.textContent = "Error: " + err.message;
+      }
+    };
+
+    document.getElementById("pickDownload").onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const statusEl = document.getElementById("dlStatus");
+      statusEl.textContent = "Uploading file...";
+      try {
+        const up = await uploadFileToWorker(file, "addons");
+        document.getElementById("fDownload").value = up.raw_url || up.url;
+        if (up.size_mb) {
+          document.getElementById("fSize").value = `${up.size_mb} MB`;
+        }
+        const dotIdx = file.name.lastIndexOf(".");
+        if (dotIdx > 0 && !document.getElementById("fFormat").value.trim()) {
+          document.getElementById("fFormat").value = file.name.slice(dotIdx).toLowerCase();
+        }
+        statusEl.textContent = `Uploaded (${up.size_mb} MB)`;
+      } catch (err) {
+        statusEl.textContent = "Error: " + err.message;
+      }
+    };
 
     document.getElementById("saveFormBtn").onclick = async () => {
       const btn = document.getElementById("saveFormBtn");
-      const id = document.getElementById("editId").value;
+      const editId = document.getElementById("editId").value.trim();
       const title = document.getElementById("fTitle").value.trim();
       const downloadUrl = document.getElementById("fDownload").value.trim();
-      if (!title || !downloadUrl) return alert("Title and Download URL are required.");
 
-      const splitLines = (elId) =>
-        document.getElementById(elId).value.split("\n").map(s => s.trim()).filter(Boolean);
+      if (!title || !downloadUrl) {
+        alert("Please fill Title and Download URL (or select a file to upload).");
+        return;
+      }
 
-      const fileSize = document.getElementById("fSize").value.trim();
       const payload = {
         title,
         uploadedBy: document.getElementById("fUploader").value.trim() || "Admin",
         category: document.getElementById("fCategory").value,
         mcVersion: document.getElementById("fVersion").value.trim(),
-        thumbnailUrl: document.getElementById("fThumb").value.trim(),
-        screenshots: splitLines("fScreenshots"),
+        thumbnail: document.getElementById("fThumb").value.trim(),
+        screenshots: document.getElementById("fScreenshots").value
+          .split("\n").map(s => s.trim()).filter(Boolean),
         downloadUrl,
-        fileFormat: document.getElementById("fFormat").value.trim() || ".mcaddon",
-        fileSize,
-        fileSizeMb: parseSizeMb(fileSize),
+        fileFormat: document.getElementById("fFormat").value.trim(),
+        fileSize: document.getElementById("fSize").value.trim(),
         description: document.getElementById("fDesc").value.trim(),
-        features: splitLines("fFeatures"),
-        installSteps: splitLines("fSteps"),
+        features: document.getElementById("fFeatures").value
+          .split("\n").map(s => s.trim()).filter(Boolean),
+        installSteps: document.getElementById("fSteps").value
+          .split("\n").map(s => s.trim()).filter(Boolean),
         updatedAt: serverTimestamp()
       };
 
-      const shouldBroadcast = document.getElementById("fNotifyTg").checked;
-
       btn.disabled = true;
       btn.textContent = "Saving...";
-
       try {
-        let docId = id;
-        if (id) {
-          await updateDoc(doc(db, "resources", id), payload);
+        if (editId) {
+          await updateDoc(doc(db, "resources", editId), payload);
         } else {
-          const ref = await addDoc(collection(db, "resources"), {
-            ...payload,
-            downloads: 0,
-            ratingSum: 0,
-            ratingCount: 0,
-            createdAt: serverTimestamp()
-          });
-          docId = ref.id;
+          payload.createdAt = serverTimestamp();
+          payload.downloads = 0;
+          payload.ratingSum = 0;
+          payload.ratingCount = 0;
+          await addDoc(collection(db, "resources"), payload);
         }
 
-        if (shouldBroadcast) {
-          btn.textContent = "Sending to TG...";
-          await notifyTgBot({ id: docId, ...payload });
+        if (document.getElementById("fNotifyTg").checked) {
+          await notifyTgBot({ ...payload, createdAt: undefined, updatedAt: undefined });
         }
 
         document.getElementById("formModal").classList.add("hidden");
         await loadResources();
-      } catch (err) {
-        alert("Save failed: " + err.message);
+      } catch (e) {
+        alert("Save failed: " + e.message);
       } finally {
         btn.disabled = false;
         btn.textContent = "Publish Resource";
