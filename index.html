@@ -700,6 +700,15 @@
       font-weight: 700;
       z-index: 2000;
     }
+
+    /* Smooth View Transition */
+    .view-enter {
+      animation: viewFadeIn 0.24s ease forwards;
+    }
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
   </style>
 </head>
 <body>
@@ -938,32 +947,57 @@ If you are a content creator and have concerns about your work being featured on
         .replace(/"/g, "&quot;");
     }
 
-    function getThumbUrl(r) {
-      const raw = (r?.thumbnail || r?.thumb || r?.thumbnailUrl || "").trim();
-      return raw || FALLBACK_THUMB;
+    let progressTimer = null;
+    function runProgressBar() {
+      const bar = document.getElementById("top-progress");
+      if (!bar) return;
+      clearTimeout(progressTimer);
+      bar.style.transition = "none";
+      bar.style.opacity = "1";
+      bar.style.width = "18%";
+      requestAnimationFrame(() => {
+        bar.style.transition = "width 0.25s ease, opacity 0.25s ease";
+        bar.style.width = "82%";
+      });
+      progressTimer = setTimeout(() => {
+        bar.style.width = "100%";
+        setTimeout(() => {
+          bar.style.opacity = "0";
+          setTimeout(() => { bar.style.width = "0%"; }, 220);
+        }, 120);
+      }, 220);
+    }
+
+    function triggerViewEnter(el) {
+      if (!el) return;
+      el.classList.remove("view-enter");
+      void el.offsetWidth;
+      el.classList.add("view-enter");
     }
 
     function showToast(msg) {
+      const old = document.querySelector(".toast");
+      if (old) old.remove();
       const t = document.createElement("div");
       t.className = "toast";
       t.textContent = msg;
       document.body.appendChild(t);
-      setTimeout(() => t.remove(), 2200);
+      setTimeout(() => t.remove(), 2600);
     }
 
-    function formatTimeAgo(timestamp) {
-      if (!timestamp) return "";
-      const seconds = timestamp.seconds
-        ? Math.floor(Date.now() / 1000 - timestamp.seconds)
-        : Math.floor((Date.now() - new Date(timestamp).getTime()) / 1000);
-      if (isNaN(seconds) || seconds < 0) return "Just now";
-      if (seconds < 60) return "Just now";
-      const minutes = Math.floor(seconds / 60);
-      if (minutes < 60) return `${minutes}m ago`;
-      const hours = Math.floor(minutes / 60);
-      if (hours < 24) return `${hours}h ago`;
-      const days = Math.floor(hours / 24);
-      return `${days}d ago`;
+    function timeAgo(ts) {
+      if (!ts || !ts.seconds) return "";
+      const diff = Math.max(0, Math.floor(Date.now() / 1000) - ts.seconds);
+      if (diff < 60) return "Just now";
+      if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+      return `${Math.floor(diff / 86400)}d ago`;
+    }
+
+    function avgRating(r) {
+      const count = Number(r.ratingCount || 0);
+      const sum = Number(r.ratingSum || 0);
+      return count > 0 ? (sum / count).toFixed(1) : "5.0";
     }
 
     async function loadResources() {
@@ -972,85 +1006,74 @@ If you are a content creator and have concerns about your work being featured on
       allResources.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
       renderNotifications();
       renderGrid();
-      const params = new URLSearchParams(location.search);
-      const initialId = params.get("id");
-      if (initialId && allResources.some(x => x.id === initialId)) {
-        openDetail(initialId, false);
-      }
     }
 
     function renderNotifications() {
-      const list = document.getElementById("notifList");
+      const box = document.getElementById("notifList");
       const latest = allResources.slice(0, 5);
       if (!latest.length) {
-        list.innerHTML = "<div class='notif-item'>No updates yet.</div>";
+        box.innerHTML = `<div class="notif-item">No updates yet.</div>`;
         return;
       }
-      list.innerHTML = latest.map(r => `
-        <div class="notif-item" data-open-id="${escapeHtml(r.id)}">
-          <strong>${escapeHtml(r.title || "Untitled")}</strong>
-          <small>${escapeHtml((r.category || "addon").toUpperCase())} ${r.mcVersion ? "• " + escapeHtml(r.mcVersion) : ""}</small>
+      box.innerHTML = latest.map(r => `
+        <div class="notif-item" data-notif-id="${escapeHtml(r.id)}">
+          <strong>${escapeHtml(r.title || "Resource")}</strong>
+          <small>${escapeHtml((r.category || "addon").toUpperCase())} ${timeAgo(r.createdAt) ? "• " + timeAgo(r.createdAt) : ""}</small>
         </div>
       `).join("");
-      list.querySelectorAll("[data-open-id]").forEach(el => {
+      box.querySelectorAll("[data-notif-id]").forEach(el => {
         el.onclick = () => {
           document.getElementById("notifPanel").classList.remove("open");
-          openDetail(el.dataset.openId);
+          openDetail(el.dataset.notifId);
         };
       });
     }
 
     function renderGrid() {
-      const favs = new Set(getFavs());
       const grid = document.getElementById("resourcesGrid");
+      const favs = new Set(getFavs());
+      const q = searchQuery.trim().toLowerCase();
+
       const filtered = allResources.filter(r => {
         if (showFavoritesOnly && !favs.has(r.id)) return false;
-        if (activeCategory !== "all" && (r.category || "addon").toLowerCase() !== activeCategory) return false;
-        if (searchQuery.trim()) {
-          const q = searchQuery.toLowerCase();
-          const hay = `${r.title || ""} ${r.description || ""} ${r.category || ""} ${r.mcVersion || ""}`.toLowerCase();
+        if (activeCategory !== "all" && (r.category || "").toLowerCase() !== activeCategory) return false;
+        if (q) {
+          const hay = `${r.title || ""} ${r.description || ""} ${r.category || ""} ${r.creator || ""} ${r.version || ""}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
 
       if (!filtered.length) {
-        grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">No resources found.</div>`;
+        grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">${showFavoritesOnly ? "No favorites saved yet." : "No resources found."}</div>`;
         return;
       }
 
       grid.innerHTML = filtered.map(r => {
-        const thumb = getThumbUrl(r);
-        const avg = r.ratingCount ? (r.ratingSum / r.ratingCount).toFixed(1) : "—";
-        const ago = formatTimeAgo(r.createdAt || r.updatedAt);
         const isFav = favs.has(r.id);
+        const thumb = r.thumbnailUrl || r.thumb || FALLBACK_THUMB;
         return `
           <article class="card" data-id="${escapeHtml(r.id)}">
-            <img class="card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(r.title || "")}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_THUMB}';" />
+            <img class="card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(r.title || "Resource")}" loading="lazy" onerror="this.src='${FALLBACK_THUMB}'" />
             <div class="card-body">
               <div class="card-top">
                 <div class="card-title">${escapeHtml(r.title || "Untitled")}</div>
-                <button type="button" class="fav-icon ${isFav ? "saved" : ""}" data-fav="${escapeHtml(r.id)}" title="Save">
-                  <img class="mc-icon" width="16" height="16" src="${HEART_ICON}" alt="Save" />
+                <button type="button" class="fav-icon ${isFav ? "saved" : ""}" data-fav-btn="${escapeHtml(r.id)}" title="Save">
+                  <img class="mc-icon" width="16" height="16" src="${HEART_ICON}" alt="Fav" />
                 </button>
               </div>
-              ${r.description ? `<div class="card-short-desc">${escapeHtml(r.description)}</div>` : ""}
+              <div class="card-short-desc">${escapeHtml(r.shortDesc || r.description || "")}</div>
               <div class="card-meta-row">
-                <span class="uploader-line">By ${escapeHtml(r.uploadedBy || "Admin")}</span>
-                ${ago ? `<span class="time-ago">${escapeHtml(ago)}</span>` : ""}
+                <span class="uploader-line">${escapeHtml(r.creator || r.author || "MinecraftLYN")}</span>
+                <span class="time-ago">${timeAgo(r.createdAt)}</span>
               </div>
               <div class="tags">
-                <span class="tag">${escapeHtml((r.category || "addon").toUpperCase())}</span>
-                ${r.mcVersion ? `<span class="tag">${escapeHtml(r.mcVersion)}</span>` : ""}
-                ${r.fileSize ? `<span class="tag">${escapeHtml(r.fileSize)}</span>` : ""}
+                <span class="tag">${escapeHtml(r.category || "addon")}</span>
+                ${r.version ? `<span class="tag">${escapeHtml(r.version)}</span>` : ""}
               </div>
               <div class="card-stats">
-                <span class="stat-item">
-                  <img class="mc-icon" width="13" height="13" src="${DOWNLOAD_ICON}" alt="↓" /> ${Number(r.downloads || 0)}
-                </span>
-                <span class="stat-item" style="color:var(--gold);">
-                  <img class="mc-icon" width="13" height="13" src="${STAR_ICON}" alt="★" /> ${escapeHtml(avg)}
-                </span>
+                <span class="stat-item"><img class="mc-icon" width="14" height="14" src="${STAR_ICON}" alt="" /> ${avgRating(r)}</span>
+                <span class="stat-item"><img class="mc-icon" width="14" height="14" src="${DOWNLOAD_ICON}" alt="" /> ${Number(r.downloads || 0)}</span>
               </div>
             </div>
           </article>
@@ -1058,152 +1081,112 @@ If you are a content creator and have concerns about your work being featured on
       }).join("");
 
       grid.querySelectorAll(".card").forEach(card => {
-        card.onclick = () => openDetail(card.dataset.id);
+        card.onclick = (e) => {
+          if (e.target.closest("[data-fav-btn]")) return;
+          openDetail(card.dataset.id);
+        };
       });
-      grid.querySelectorAll("[data-fav]").forEach(btn => {
+
+      grid.querySelectorAll("[data-fav-btn]").forEach(btn => {
         btn.onclick = (e) => {
           e.stopPropagation();
-          toggleFav(btn.dataset.fav);
+          toggleFav(btn.dataset.favBtn);
           renderGrid();
         };
       });
     }
 
-    async function openDetail(id, pushState = true) {
+    async function openDetail(id, push = true) {
       const r = allResources.find(x => x.id === id);
       if (!r) return;
-      currentDetailId = id;
-
-      if (pushState) {
-        const url = new URL(location.href);
-        url.searchParams.set("id", id);
-        history.pushState({ view: "detail", id }, "", url.toString());
-      }
+      currentDetailId = r.id;
+      runProgressBar();
+      document.title = `${r.title || "Resource"} | MinecraftLYN`;
+      if (push) history.pushState({ view: "detail", id: r.id }, "", `#${r.id}`);
 
       document.getElementById("heroBanner").classList.add("hidden");
       document.getElementById("toolbarSection").classList.add("hidden");
       document.getElementById("homeView").classList.add("hidden");
       document.getElementById("serverView").classList.add("hidden");
       document.getElementById("aboutView").classList.add("hidden");
-      document.getElementById("detailView").classList.remove("hidden");
+
+      const detailView = document.getElementById("detailView");
+      detailView.classList.remove("hidden");
+      triggerViewEnter(detailView);
 
       document.getElementById("breadcrumb").innerHTML = `
-        <a id="bcHome">Home</a>
+        <a id="bcHomeLink">Home</a>
         <span>/</span>
-        <span>${escapeHtml((r.category || "addon").toUpperCase())}</span>
+        <span>${escapeHtml((r.category || "ADDON").toUpperCase())}</span>
         <span>/</span>
-        <span>${escapeHtml(r.title || "Untitled")}</span>
+        <span>${escapeHtml(r.title || "Resource")}</span>
       `;
-      document.getElementById("bcHome").onclick = () => {
-        const cleanUrl = new URL(location.href);
-        cleanUrl.searchParams.delete("id");
-        history.pushState({ view: "home" }, "", cleanUrl.toString());
-        resetToHome();
-      };
+      document.getElementById("bcHomeLink").onclick = resetToHome;
 
-      const thumb = getThumbUrl(r);
-      const avg = r.ratingCount ? (r.ratingSum / r.ratingCount).toFixed(1) : "—";
-      const features = Array.isArray(r.features) ? r.features : [];
-      const steps = Array.isArray(r.installSteps) ? r.installSteps : [];
-      const shots = Array.isArray(r.screenshots) ? r.screenshots : [];
-      const isFav = getFavs().includes(r.id);
-
-      const ratingLine = r.ratingText
-        ? `<p><strong>Overall Rating:</strong> ${escapeHtml(r.ratingText)}</p>`
-        : (r.ratingCount ? `<p><strong>Overall Rating:</strong> ${escapeHtml(avg)}/10</p>` : "");
-      const recLine = r.recommendedFor
-        ? `<p><strong>Recommended for:</strong> ${escapeHtml(r.recommendedFor)}</p>`
-        : "";
-      const infoBoxHtml = (ratingLine || recLine)
-        ? `<div class="info-box">${ratingLine}${recLine}</div>`
-        : "";
+      const isFav = new Set(getFavs()).has(r.id);
+      const thumb = r.thumbnailUrl || r.thumb || FALLBACK_THUMB;
+      const gallery = Array.isArray(r.screenshots) ? r.screenshots : (Array.isArray(r.gallery) ? r.gallery : []);
 
       document.getElementById("detailContent").innerHTML = `
-        <img class="detail-hero-img" src="${escapeHtml(thumb)}" alt="${escapeHtml(r.title || "")}" onerror="this.onerror=null;this.src='${FALLBACK_THUMB}';" />
+        <img class="detail-hero-img" src="${escapeHtml(thumb)}" alt="${escapeHtml(r.title || "")}" onerror="this.src='${FALLBACK_THUMB}'" />
         <div class="detail-title">${escapeHtml(r.title || "Untitled")}</div>
-        <div class="tags">
-          <span class="tag">${escapeHtml((r.category || "addon").toUpperCase())}</span>
-          ${r.mcVersion ? `<span class="tag">${escapeHtml(r.mcVersion)}</span>` : ""}
-          ${r.fileFormat ? `<span class="tag">${escapeHtml(r.fileFormat)}</span>` : ""}
-          ${r.fileSize ? `<span class="tag">${escapeHtml(r.fileSize)}</span>` : ""}
-          <span class="tag">
-            <img class="mc-icon" width="12" height="12" src="${DOWNLOAD_ICON}" alt="↓" /> ${Number(r.downloads || 0)}
-          </span>
-          <span class="tag" style="color:var(--gold);">★ ${escapeHtml(avg)} (${Number(r.ratingCount || 0)})</span>
+        <div class="tags" style="margin-bottom:10px;">
+          <span class="tag">${escapeHtml(r.category || "addon")}</span>
+          ${r.version ? `<span class="tag">${escapeHtml(r.version)}</span>` : ""}
+          <span class="tag"><img class="mc-icon" width="12" height="12" src="${STAR_ICON}" alt="" /> ${avgRating(r)}</span>
+          <span class="tag"><img class="mc-icon" width="12" height="12" src="${DOWNLOAD_ICON}" alt="" /> ${Number(r.downloads || 0)}</span>
         </div>
-
-        ${r.description ? `<div class="detail-desc">${escapeHtml(r.description)}</div>` : ""}
-        ${infoBoxHtml}
-
-        ${features.length ? `
-          <div class="detail-section-title">Features</div>
-          <ul class="feature-list">${features.map(f => `<li>${escapeHtml(f)}</li>`).join("")}</ul>
-        ` : ""}
-
-        ${steps.length ? `
-          <div class="detail-section-title">Installation Steps</div>
-          <ol class="step-list">${steps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ol>
-        ` : ""}
-
-        ${shots.length ? `
+        <div class="info-box">
+          <p><strong>Creator:</strong> ${escapeHtml(r.creator || r.author || "MinecraftLYN")}</p>
+          ${r.mcVersion ? `<p><strong>Minecraft Version:</strong> ${escapeHtml(r.mcVersion)}</p>` : ""}
+          ${r.fileSize ? `<p><strong>File Size:</strong> ${escapeHtml(r.fileSize)}</p>` : ""}
+        </div>
+        <div class="detail-desc">${escapeHtml(r.description || "")}</div>
+        ${gallery.length ? `
           <div class="detail-section-title">Screenshots</div>
           <div class="gallery">
-            ${shots.map(src => `<img src="${escapeHtml(src)}" alt="Screenshot" loading="lazy" />`).join("")}
+            ${gallery.map(img => `<img src="${escapeHtml(img)}" alt="Screenshot" data-lightbox="${escapeHtml(img)}" />`).join("")}
           </div>
         ` : ""}
-
         <div class="action-row">
-          <button type="button" class="mc-download-btn" id="downloadBtn">
+          <a class="mc-download-btn" id="downloadBtn" href="${escapeHtml(r.downloadUrl || "#")}" target="_blank" rel="noopener noreferrer">
             <img class="mc-icon" width="20" height="20" src="${DOWNLOAD_ICON}" alt="" />
-            Download${r.fileSize ? ` (${escapeHtml(r.fileSize)})` : ""}
-          </button>
+            Download Resource
+          </a>
           <div class="secondary-actions">
-            <button type="button" class="btn-save-heart ${isFav ? "saved" : ""}" id="detailSaveBtn">
-              <img class="mc-icon" width="16" height="16" src="${HEART_ICON}" alt="" />
-              ${isFav ? "SAVED" : "SAVE"}
+            <button type="button" class="btn-secondary" id="backHomeBtn">← Back</button>
+            <button type="button" class="btn-save-heart ${isFav ? "saved" : ""}" id="detailFavBtn">
+              <img class="mc-icon" width="14" height="14" src="${HEART_ICON}" alt="" />
+              ${isFav ? "Saved" : "Favorite"}
             </button>
-            <button type="button" class="btn-secondary" id="shareBtn">Share Link</button>
-            <button type="button" class="btn-danger" id="openReportBtn">Report Issue</button>
+            <button type="button" class="btn-danger" id="openReportBtn">Report</button>
           </div>
         </div>
       `;
 
-      document.getElementById("detailContent").querySelectorAll(".gallery img").forEach(img => {
-        img.onclick = () => {
-          document.getElementById("lightboxImg").src = img.src;
-          document.getElementById("lightboxModal").classList.remove("hidden");
-        };
-      });
-
+      document.getElementById("backHomeBtn").onclick = resetToHome;
+      document.getElementById("detailFavBtn").onclick = () => {
+        toggleFav(r.id);
+        const nowFav = new Set(getFavs()).has(r.id);
+        const btn = document.getElementById("detailFavBtn");
+        btn.classList.toggle("saved", nowFav);
+        btn.innerHTML = `<img class="mc-icon" width="14" height="14" src="${HEART_ICON}" alt="" /> ${nowFav ? "Saved" : "Favorite"}`;
+      };
+      document.getElementById("openReportBtn").onclick = () => {
+        document.getElementById("reportModal").classList.remove("hidden");
+      };
       document.getElementById("downloadBtn").onclick = async () => {
-        if (!r.downloadUrl) {
-          showToast("No download link available.");
-          return;
-        }
         try {
           await updateDoc(doc(db, "resources", r.id), { downloads: increment(1) });
           r.downloads = Number(r.downloads || 0) + 1;
         } catch {}
-        window.open(r.downloadUrl, "_blank", "noopener,noreferrer");
       };
-
-      document.getElementById("detailSaveBtn").onclick = () => {
-        toggleFav(r.id);
-        const nowFav = getFavs().includes(r.id);
-        const btn = document.getElementById("detailSaveBtn");
-        btn.classList.toggle("saved", nowFav);
-        btn.innerHTML = `<img class="mc-icon" width="16" height="16" src="${HEART_ICON}" alt="" /> ${nowFav ? "SAVED" : "SAVE"}`;
-        showToast(nowFav ? "Saved to Favorites!" : "Removed from Favorites.");
-      };
-
-      document.getElementById("shareBtn").onclick = () => {
-        navigator.clipboard?.writeText(location.href).catch(() => {});
-        showToast("Link copied!");
-      };
-
-      document.getElementById("openReportBtn").onclick = () => {
-        document.getElementById("reportModal").classList.remove("hidden");
-      };
+      document.querySelectorAll("[data-lightbox]").forEach(img => {
+        img.onclick = () => {
+          document.getElementById("lightboxImg").src = img.dataset.lightbox;
+          document.getElementById("lightboxModal").classList.remove("hidden");
+        };
+      });
 
       await loadComments(r.id);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1274,34 +1257,54 @@ If you are a content creator and have concerns about your work being featured on
 
     function goHome() {
       currentDetailId = null;
+      runProgressBar();
+      document.title = showFavoritesOnly
+        ? "Favorites | MinecraftLYN"
+        : "MinecraftLYN | Resource Hub";
+
       document.getElementById("detailView").classList.add("hidden");
       document.getElementById("serverView").classList.add("hidden");
       document.getElementById("aboutView").classList.add("hidden");
       document.getElementById("heroBanner").classList.remove("hidden");
       document.getElementById("toolbarSection").classList.remove("hidden");
-      document.getElementById("homeView").classList.remove("hidden");
+
+      const homeView = document.getElementById("homeView");
+      homeView.classList.remove("hidden");
+      triggerViewEnter(homeView);
       renderGrid();
     }
 
     function openServer() {
       currentDetailId = null;
+      runProgressBar();
+      document.title = "Server | MinecraftLYN";
+
       document.getElementById("heroBanner").classList.add("hidden");
       document.getElementById("toolbarSection").classList.add("hidden");
       document.getElementById("homeView").classList.add("hidden");
       document.getElementById("detailView").classList.add("hidden");
       document.getElementById("aboutView").classList.add("hidden");
-      document.getElementById("serverView").classList.remove("hidden");
+
+      const serverView = document.getElementById("serverView");
+      serverView.classList.remove("hidden");
+      triggerViewEnter(serverView);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function openAbout() {
       currentDetailId = null;
+      runProgressBar();
+      document.title = "About | MinecraftLYN";
+
       document.getElementById("heroBanner").classList.add("hidden");
       document.getElementById("toolbarSection").classList.add("hidden");
       document.getElementById("homeView").classList.add("hidden");
       document.getElementById("detailView").classList.add("hidden");
       document.getElementById("serverView").classList.add("hidden");
-      document.getElementById("aboutView").classList.remove("hidden");
+
+      const aboutView = document.getElementById("aboutView");
+      aboutView.classList.remove("hidden");
+      triggerViewEnter(aboutView);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -1403,6 +1406,7 @@ If you are a content creator and have concerns about your work being featured on
     };
 
     updateFavBadge();
+    runProgressBar();
     loadResources().catch(err => {
       console.error(err);
       document.getElementById("resourcesGrid").innerHTML = `<div class="empty" style="grid-column:1/-1;">Unable to load resources.</div>`;
