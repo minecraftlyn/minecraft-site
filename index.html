@@ -289,6 +289,7 @@
       font-weight: 700;
       color: #ffffff;
       line-height: 1.35;
+      text-transform: uppercase;
     }
     .card-short-desc {
       font-size: 0.82rem;
@@ -313,11 +314,13 @@
       align-items: center;
       gap: 5px;
       font-weight: 700;
+      text-transform: uppercase;
     }
     .time-ago {
       font-family: var(--font-pixel);
       font-size: 0.66rem;
       color: #a3a3a3;
+      text-transform: uppercase;
     }
     .fav-icon {
       background: #141414;
@@ -406,19 +409,9 @@
       margin-bottom: 10px;
       color: #ffffff;
       line-height: 1.4;
+      text-transform: uppercase;
     }
     .detail-desc { color: #e5e5e5; margin: 14px 0; white-space: pre-line; font-size: 0.94rem; }
-    .info-box {
-      background: #141414;
-      border-left: 3px solid var(--green-bright);
-      border-radius: 4px;
-      padding: 12px 14px;
-      margin: 12px 0;
-      color: #e5e5e5;
-      font-size: 0.9rem;
-    }
-    .info-box p { margin-bottom: 6px; }
-    .info-box p:last-child { margin-bottom: 0; }
     .detail-section-title {
       font-family: var(--font-pixel);
       font-size: 0.86rem;
@@ -946,6 +939,31 @@ If you are a content creator and have concerns about your work being featured on
         .replace(/"/g, "&quot;");
     }
 
+    function toLines(val) {
+      if (Array.isArray(val)) {
+        return val.map(x => String(x || "").trim()).filter(Boolean);
+      }
+      if (typeof val === "string") {
+        return val.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+      }
+      return [];
+    }
+
+    function getThumb(r) {
+      return r.thumbnailUrl || r.thumbnail || r.thumb || r.imageUrl || r.image || FALLBACK_THUMB;
+    }
+
+    function getFormatTag(r) {
+      const raw = r.fileType || r.format || r.ext || r.extension || "";
+      if (!raw) return "";
+      const clean = String(raw).replace(/^\./, "").trim();
+      return clean ? `.${clean.toUpperCase()}` : "";
+    }
+
+    function getSizeTag(r) {
+      return r.fileSize || r.size || r.file_size || "";
+    }
+
     let progressTimer = null;
     function runProgressBar() {
       const bar = document.getElementById("top-progress");
@@ -987,16 +1005,21 @@ If you are a content creator and have concerns about your work being featured on
     function timeAgo(ts) {
       if (!ts || !ts.seconds) return "";
       const diff = Math.max(0, Math.floor(Date.now() / 1000) - ts.seconds);
-      if (diff < 60) return "Just now";
-      if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
-      if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
-      return `${Math.floor(diff / 86400)}d ago`;
+      if (diff < 60) return "JUST NOW";
+      if (diff < 3600) return `${Math.floor(diff / 60)}M AGO`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)}H AGO`;
+      return `${Math.floor(diff / 86400)}D AGO`;
     }
 
     function avgRating(r) {
       const count = Number(r.ratingCount || 0);
       const sum = Number(r.ratingSum || 0);
-      return count > 0 ? (sum / count).toFixed(1) : "5.0";
+      return count > 0 ? (sum / count).toFixed(1) : "-";
+    }
+
+    function ratingBadgeText(r) {
+      const count = Number(r.ratingCount || 0);
+      return count > 0 ? `${avgRating(r)} (${count})` : `- (${count})`;
     }
 
     async function loadResources() {
@@ -1050,7 +1073,10 @@ If you are a content creator and have concerns about your work being featured on
 
       grid.innerHTML = filtered.map(r => {
         const isFav = favs.has(r.id);
-        const thumb = r.thumbnailUrl || r.thumb || FALLBACK_THUMB;
+        const thumb = getThumb(r);
+        const formatTag = getFormatTag(r);
+        const sizeTag = getSizeTag(r);
+        const creatorName = r.creator || r.author || "BY LYNN";
         return `
           <article class="card" data-id="${escapeHtml(r.id)}">
             <img class="card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(r.title || "Resource")}" loading="lazy" onerror="this.src='${FALLBACK_THUMB}'" />
@@ -1063,16 +1089,18 @@ If you are a content creator and have concerns about your work being featured on
               </div>
               <div class="card-short-desc">${escapeHtml(r.shortDesc || r.description || "")}</div>
               <div class="card-meta-row">
-                <span class="uploader-line">${escapeHtml(r.creator || r.author || "MinecraftLYN")}</span>
+                <span class="uploader-line">${escapeHtml(creatorName.toUpperCase().startsWith("BY ") ? creatorName : "BY " + creatorName)}</span>
                 <span class="time-ago">${timeAgo(r.createdAt)}</span>
               </div>
               <div class="tags">
                 <span class="tag">${escapeHtml(r.category || "addon")}</span>
                 ${r.version ? `<span class="tag">${escapeHtml(r.version)}</span>` : ""}
+                ${formatTag ? `<span class="tag">${escapeHtml(formatTag)}</span>` : ""}
+                ${sizeTag ? `<span class="tag">${escapeHtml(sizeTag)}</span>` : ""}
               </div>
               <div class="card-stats">
-                <span class="stat-item"><img class="mc-icon" width="14" height="14" src="${STAR_ICON}" alt="" /> ${avgRating(r)}</span>
                 <span class="stat-item"><img class="mc-icon" width="14" height="14" src="${DOWNLOAD_ICON}" alt="" /> ${Number(r.downloads || 0)}</span>
+                <span class="stat-item"><img class="mc-icon" width="14" height="14" src="${STAR_ICON}" alt="" /> ${avgRating(r)}</span>
               </div>
             </div>
           </article>
@@ -1123,24 +1151,37 @@ If you are a content creator and have concerns about your work being featured on
       document.getElementById("bcHomeLink").onclick = resetToHome;
 
       const isFav = new Set(getFavs()).has(r.id);
-      const thumb = r.thumbnailUrl || r.thumb || FALLBACK_THUMB;
+      const thumb = getThumb(r);
+      const formatTag = getFormatTag(r);
+      const sizeTag = getSizeTag(r);
       const gallery = Array.isArray(r.screenshots) ? r.screenshots : (Array.isArray(r.gallery) ? r.gallery : []);
+      const features = toLines(r.features);
+      const steps = toLines(r.installSteps || r.steps || r.installationSteps);
 
       document.getElementById("detailContent").innerHTML = `
         <img class="detail-hero-img" src="${escapeHtml(thumb)}" alt="${escapeHtml(r.title || "")}" onerror="this.src='${FALLBACK_THUMB}'" />
         <div class="detail-title">${escapeHtml(r.title || "Untitled")}</div>
-        <div class="tags" style="margin-bottom:10px;">
+        <div class="tags" style="margin-bottom:14px;">
           <span class="tag">${escapeHtml(r.category || "addon")}</span>
           ${r.version ? `<span class="tag">${escapeHtml(r.version)}</span>` : ""}
-          <span class="tag"><img class="mc-icon" width="12" height="12" src="${STAR_ICON}" alt="" /> ${avgRating(r)}</span>
+          ${formatTag ? `<span class="tag">${escapeHtml(formatTag)}</span>` : ""}
+          ${sizeTag ? `<span class="tag">${escapeHtml(sizeTag)}</span>` : ""}
           <span class="tag"><img class="mc-icon" width="12" height="12" src="${DOWNLOAD_ICON}" alt="" /> ${Number(r.downloads || 0)}</span>
-        </div>
-        <div class="info-box">
-          <p><strong>Creator:</strong> ${escapeHtml(r.creator || r.author || "MinecraftLYN")}</p>
-          ${r.mcVersion ? `<p><strong>Minecraft Version:</strong> ${escapeHtml(r.mcVersion)}</p>` : ""}
-          ${r.fileSize ? `<p><strong>File Size:</strong> ${escapeHtml(r.fileSize)}</p>` : ""}
+          <span class="tag"><img class="mc-icon" width="12" height="12" src="${STAR_ICON}" alt="" /> ${ratingBadgeText(r)}</span>
         </div>
         <div class="detail-desc">${escapeHtml(r.description || "")}</div>
+        ${features.length ? `
+          <div class="detail-section-title">Features</div>
+          <ul class="feature-list">
+            ${features.map(f => `<li>${escapeHtml(f)}</li>`).join("")}
+          </ul>
+        ` : ""}
+        ${steps.length ? `
+          <div class="detail-section-title">Installation Steps</div>
+          <ol class="step-list">
+            ${steps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}
+          </ol>
+        ` : ""}
         ${gallery.length ? `
           <div class="detail-section-title">Screenshots</div>
           <div class="gallery">
@@ -1148,7 +1189,7 @@ If you are a content creator and have concerns about your work being featured on
           </div>
         ` : ""}
         <div class="action-row">
-          <a class="mc-download-btn" id="downloadBtn" href="${escapeHtml(r.downloadUrl || "#")}" target="_blank" rel="noopener noreferrer">
+          <a class="mc-download-btn" id="downloadBtn" href="${escapeHtml(r.downloadUrl || r.fileUrl || "#")}" target="_blank" rel="noopener noreferrer">
             <img class="mc-icon" width="20" height="20" src="${DOWNLOAD_ICON}" alt="" />
             Download Resource
           </a>
